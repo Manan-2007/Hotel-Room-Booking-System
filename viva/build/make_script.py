@@ -23,7 +23,7 @@ WPM = 140
 SECTIONS = [
     ("Atharv", "Opening and the project", "Slides 1–4", [
         (1, "Title",
-         "Good morning, everyone. We're Atharv, Manan and Arshpreet, and this is our Hotel Room Booking System — a "
+         "Good morning, everyone. We're Atharv, Arshpreet and Manan, and this is our Hotel Room Booking System — a "
          "Java program that runs completely in the terminal."),
         (2, "The problem",
          "Many small hotels still manage bookings with a register and a calculator. That leads to double bookings, "
@@ -34,8 +34,8 @@ SECTIONS = [
         (4, "Ten files, one folder",
          "It's ten Java files in one folder, using only core Java — no libraries, no database. Each file has one job: "
          "Hotel holds the rules, FileManager handles the file, and Display draws the screens."),
-    ], "Now Manan will show how these classes work together."),
-    ("Manan", "Design and OOP", "Slides 5–8", [
+    ], "Now Arshpreet will show how these classes work together."),
+    ("Arshpreet", "Design and OOP", "Slides 5–8", [
         (5, "How the classes work together",
          "Main only reads input and calls Hotel. Hotel is the heart — it keeps the rooms in an ArrayList, the bookings "
          "in a HashMap, and checks every rule. If a rule is broken, it throws a BookingException, and Main catches it "
@@ -49,8 +49,8 @@ SECTIONS = [
         (8, "Enum",
          "Room types are an enum — Single, Double, Deluxe and Suite — each carrying its own price. A spelling mistake "
          "becomes a compile error, and all prices live in one place."),
-    ], "Now Arshpreet will explain how the data is stored and how the rules work."),
-    ("Arshpreet", "Data, rules and closing", "Slides 9–14", [
+    ], "Now Manan will explain how the data is stored and how the rules work."),
+    ("Manan", "Data, rules and closing", "Slides 9–14", [
         (9, "ArrayList and HashMap",
          "Rooms are in an ArrayList because we show them in order. Bookings are in a HashMap with the booking ID as "
          "the key, so we find any booking directly, without a loop. A Comparator sorts them by date."),
@@ -173,9 +173,9 @@ def mmss(sec):
 p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(2)
 r = p.add_run("Hotel Room Booking System — Presentation Script"); r.bold = True; r.font.size = Pt(21)
 p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(2)
-r = p.add_run("Atharv Bains   ·   Manan Kochhar   ·   Arshpreet Kaur"); r.bold = True; r.font.size = Pt(12); r.font.color.rgb = TEAL
+r = p.add_run("Atharv Bains   ·   Arshpreet Kaur   ·   Manan Kochhar"); r.bold = True; r.font.size = Pt(12); r.font.color.rgb = TEAL
 p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(8)
-r = p.add_run("Target: 3–4 minutes   ·   Order: Atharv → Manan → Arshpreet")
+r = p.add_run("Target: 3–4 minutes   ·   Order: Atharv → Arshpreet → Manan")
 r.italic = True; r.font.size = Pt(10.5); r.font.color.rgb = GREY
 
 kicker("Timing at a glance")
@@ -211,7 +211,7 @@ for idx, (spk, title, label, lines, hand) in enumerate(SECTIONS):
 
 # ---------------- handoffs + demo ----------------
 rule(); kicker("Speaker handoffs (one line each)", color=TEAL)
-for a, b, (_, _, _, _, hand) in [("Atharv", "Manan", SECTIONS[0]), ("Manan", "Arshpreet", SECTIONS[1])]:
+for a, b, (_, _, _, _, hand) in [(SECTIONS[i][0], SECTIONS[i + 1][0], SECTIONS[i]) for i in range(2)]:
     p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(3)
     r = p.add_run(f"{a} → {b}:  "); r.bold = True; r.font.color.rgb = BRASS; r.font.size = Pt(10.5)
     r2 = p.add_run("“" + hand + "”"); r2.font.size = Pt(10.5)
