@@ -20,8 +20,7 @@
 [What it looks like](#-what-it-looks-like) ·
 [Features](#-features) ·
 [How it works](#-how-it-works) ·
-[Java concepts](#-java-concepts-used) ·
-[Team](#-team)
+[Java concepts](#-java-concepts-used)
 
 </div>
 
@@ -247,6 +246,9 @@ the program skips that line with a warning and still loads all the others.
 
 ---
 
+<div align="center">
+
+```text
 ##################################################################
 #  Thank you for using the Hotel Room Booking System. Goodbye!   #
 ##################################################################
