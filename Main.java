@@ -108,7 +108,12 @@ public class Main {
         Display.step(2, 4, "Choose a room");
         ArrayList<Room> free = showFreeRooms(dates[0], dates[1]);
         if (free.isEmpty()) return;
-        Room room = hotel.findRoom(readInt("Room number: "));
+        int number = readInt("Room number: ");
+        if (number < 0) {
+            Display.error("Please type the room number, like 101.");
+            return;
+        }
+        Room room = hotel.findRoom(number);
         if (room == null || !free.contains(room)) {
             Display.error("That room is not in the free list above.");
             return;
@@ -117,14 +122,13 @@ public class Main {
 
         Display.step(3, 4, "Customer details");
         String name = readValid("Full name        : ", "name", "Letters and spaces only.");
-        String phone = readValid("Phone (10 digit) : ", "phone", "Enter exactly 10 digits.");
+        String phone = readValid("Phone (10 digit) : ", "phone", "10 digits, starting with 6, 7, 8 or 9.");
         String email = readValid("Email            : ", "email", "Example: name@gmail.com");
-        String idProof = readValid("ID proof number  : ", "id", "4 to 20 letters or digits, no spaces.");
+        String idProof = readValid("ID proof number  : ", "id", "6 to 20 letters or digits, no spaces.");
         Customer customer = new Customer(name, phone, email, idProof);
 
         Display.step(4, 4, "Confirm and save");
-        String answer = read("Confirm booking of " + room + "? (y/n): ");
-        if (!answer.equalsIgnoreCase("y")) {
+        if (!isYes(read("Confirm booking of " + room + "? (y/n): "))) {
             Display.info("Booking not made.");
             return;
         }
@@ -133,8 +137,8 @@ public class Main {
             Display.info("Calling hotel.book() - it checks the dates and the room once more...");
             Booking b = hotel.book(customer, room, dates[0], dates[1]);
             Display.progress("Saving to bookings.txt");
-            save();
-            Display.ok("Booking confirmed! Your booking ID is " + b.getId());
+            if (save()) Display.ok("Booking confirmed! Your booking ID is " + b.getId());
+            else Display.error("Booking " + b.getId() + " is made but NOT saved - it will be lost when you exit.");
             b.printBill();
         } catch (BookingException e) {
             Display.error(e.getMessage());
@@ -146,6 +150,10 @@ public class Main {
         Display.header("CANCEL A BOOKING");
         int id = readInt("Booking ID to cancel: ");
         Booking b = hotel.findBooking(id);
+        if (id < 0) {
+            Display.error("Booking IDs are numbers, like 1001.");
+            return;
+        }
         if (b == null) {
             Display.error("No booking found with ID " + id + ".");
             return;
@@ -155,16 +163,15 @@ public class Main {
             return;
         }
         b.printBill();
-        String answer = read("Cancel this booking? (y/n): ");
-        if (!answer.equalsIgnoreCase("y")) {
+        if (!isYes(read("Cancel this booking? (y/n): "))) {
             Display.info("Nothing was cancelled.");
             return;
         }
         try {
             hotel.cancel(id);
             Display.progress("Updating bookings.txt");
-            save();
-            Display.ok("Booking " + id + " cancelled. Room " + b.getRoom().getNumber() + " is free again.");
+            if (save()) Display.ok("Booking " + id + " cancelled. Room " + b.getRoom().getNumber() + " is free again.");
+            else Display.error("Cancelled, but NOT saved - it will come back when you restart.");
         } catch (BookingException e) {
             Display.error(e.getMessage());
         }
@@ -175,7 +182,8 @@ public class Main {
         Display.header("VIEW A BILL");
         int id = readInt("Booking ID: ");
         Booking b = hotel.findBooking(id);
-        if (b == null) Display.error("No booking found with ID " + id + ".");
+        if (id < 0) Display.error("Booking IDs are numbers, like 1001.");
+        else if (b == null) Display.error("No booking found with ID " + id + ".");
         else b.printBill();
     }
 
@@ -201,11 +209,14 @@ public class Main {
 
     // ---------- helpers ----------
 
-    private static void save() {
+    /** Saves to bookings.txt. Returns false (and says why) if the file can't be written. */
+    private static boolean save() {
         try {
             hotel.save();
+            return true;
         } catch (IOException e) {
             Display.error("Could not save to bookings.txt: " + e.getMessage());
+            return false;
         }
     }
 
@@ -257,6 +268,11 @@ public class Main {
             Display.error(e.getMessage());
         }
         return null;
+    }
+
+    /** "y" or "yes", in any case. */
+    private static boolean isYes(String answer) {
+        return answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("yes");
     }
 
     private static void pause() {

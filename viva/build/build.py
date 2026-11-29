@@ -380,7 +380,7 @@ def s07_flow():
         "   [  OK  ] Room 202 (Double) selected",
         "[STEP 3/4]  Customer details",
         "Phone (10 digit) : 98765",
-        "   [ FAIL ] Enter exactly 10 digits. Try again.",
+        "   [ FAIL ] 10 digits, starting with 6, 7, 8 or 9. Try again.",
         "Phone (10 digit) : 9988776655",
     ], size=10, lh=1.2)
     x = 7.75
@@ -417,7 +417,7 @@ public class Customer {
         return "X".repeat(len - 4) + last4;
     }
     public static boolean isValidPhone(String s) {
-        return s.matches("[0-9]{10}");
+        return s.matches("[6-9][0-9]{9}");
     }
 }''', "Customer.java", size=11.5)
     pts = [("lock", "private final fields", "No other class can change a guest's details."),
@@ -693,9 +693,9 @@ def s17_validation():
     head(s, "04 · Robust code", "Bad input never reaches the hotel")
     cols = [("FIELD", 1.7), ("RULE", 3.6), ("ACCEPTED", 3.0), ("REJECTED", 3.63)]
     rows = [("Name", "[A-Za-z ]{2,40}", "Arshpreet Kaur", "Ar5h"),
-            ("Phone", "[0-9]{10}", "9876543210", "98765"),
+            ("Phone", "[6-9][0-9]{9}", "9876543210", "98765"),
             ("Email", "text@text.text", "arsh@gmail.com", "riya@gmail"),
-            ("ID proof", "[A-Za-z0-9]{4,20}", "P1234567", "12"),
+            ("ID proof", "[A-Za-z0-9]{6,20}", "P1234567", "1234"),
             ("Dates", "LocalDate.parse + checkDates()", "2026-12-01", "2026-11-01 (past)"),
             ("Room", "must be in the free list", "202", "102 (taken)")]
     x = ML; y = 1.8

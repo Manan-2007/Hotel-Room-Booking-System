@@ -60,8 +60,16 @@ public class FileManager {
         Room room = hotel.findRoom(Integer.parseInt(p[5]));
         if (room == null) throw new IllegalArgumentException("unknown room " + p[5]);
 
+        // the file can be edited by hand, so check it the same way we check typed input
+        if (!Customer.isValidName(p[1]) || !Customer.isValidPhone(p[2])
+                || !Customer.isValidEmail(p[3]) || !Customer.isValidIdProof(p[4]))
+            throw new IllegalArgumentException("invalid guest details");
+        LocalDate in = LocalDate.parse(p[6]);
+        LocalDate out = LocalDate.parse(p[7]);
+        if (!out.isAfter(in)) throw new IllegalArgumentException("check-out is not after check-in");
+
         Customer c = new Customer(p[1], p[2], p[3], p[4]);
-        Booking b = new Booking(Integer.parseInt(p[0]), c, room, LocalDate.parse(p[6]), LocalDate.parse(p[7]));
+        Booking b = new Booking(Integer.parseInt(p[0]), c, room, in, out);
         if (Boolean.parseBoolean(p[8])) b.cancel();
         return b;
     }

@@ -31,9 +31,9 @@ public class Customer {
         return s.matches("[A-Za-z ]{2,40}");
     }
 
-    /** Exactly 10 digits. */
+    /** An Indian mobile number: 10 digits, starting with 6, 7, 8 or 9. */
     public static boolean isValidPhone(String s) {
-        return s.matches("[0-9]{10}");
+        return s.matches("[6-9][0-9]{9}");
     }
 
     /** Something@something.something, with no spaces and no | (| separates fields in bookings.txt). */
@@ -41,8 +41,8 @@ public class Customer {
         return s.matches("[^@ |]+@[^@ |]+\\.[^@ |]+");
     }
 
-    /** 4 to 20 letters or digits (Aadhaar, passport, licence...). */
+    /** 6 to 20 letters or digits (Aadhaar, passport, licence...). At least 6, so masking always hides some of it. */
     public static boolean isValidIdProof(String s) {
-        return s.matches("[A-Za-z0-9]{4,20}");
+        return s.matches("[A-Za-z0-9]{6,20}");
     }
 }
