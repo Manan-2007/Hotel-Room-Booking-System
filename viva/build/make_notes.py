@@ -622,8 +622,8 @@ sec("Practice", "flashcards", "Flashcards", '<p class="muted">Click a card (or p
 # =================================================================== TEAM
 sec("Team", "roles", "Who answers what", table(["Member", "Slides", "Be the expert on", "Practise saying"], [
     ["<strong>Atharv</strong>", "1–4", "The problem, the 7 features, why core Java + a text file, the 10 files and their jobs, how to run it", "the pitch; “each file has one job”"],
-    ["<strong>Manan</strong>", "5–8", "Main ↔ Hotel, the booking flow, encapsulation, constructors, static/final, enum, how to extend it (DB, GUI)", "the class diagram; why an enum; “only FileManager would change”"],
-    ["<strong>Arshpreet</strong>", "9–14", "ArrayList vs HashMap, Comparator, the overlap rule, bill and GST, BookingException (checked, throw/throws, super), file handling, try-with-resources", "the overlap formula with an example; the bill for Suite 2 nights; how one bad line is skipped"]])
+    ["<strong>Arshpreet</strong>", "5–8", "Main ↔ Hotel, the booking flow, encapsulation, constructors, static/final, enum, how to extend it (DB, GUI)", "the class diagram; why an enum; “only FileManager would change”"],
+    ["<strong>Manan</strong>", "9–14", "ArrayList vs HashMap, Comparator, the overlap rule, bill and GST, BookingException (checked, throw/throws, super), file handling, try-with-resources", "the overlap formula with an example; the bill for Suite 2 nights; how one bad line is skipped"]])
     + callout("tip", "Everyone", "Any of you may be asked anything. Each of you should be able to run the demo and explain <code>Hotel.book()</code>."))
 sec("Team", "last10", "Last 10 minutes before the viva", ul([
     "Compile once: <code>javac *.java</code> — and make one test booking so <code>bookings.txt</code> has data.",
