@@ -247,17 +247,6 @@ the program skips that line with a warning and still loads all the others.
 
 ---
 
-## 👥 Team
-
-| | Name | Presents |
-|---|---|---|
-| 🧭 | **Manan Kochhar** · [@Manan-2007](https://github.com/Manan-2007) | Opening, design and the booking flow |
-| ☕ | **Atharv Bains** · [@atharv22x](https://github.com/atharv22x) | Core Java: OOP, enum, collections, the overlap rule |
-| 🛡 | **Arshpreet Kaur** · [@Arshpreet3232kaur](https://github.com/Arshpreet3232kaur) | The bill, exceptions and file handling |
-
-<div align="center">
-
-```text
 ##################################################################
 #  Thank you for using the Hotel Room Booking System. Goodbye!   #
 ##################################################################
