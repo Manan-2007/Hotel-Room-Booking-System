@@ -21,7 +21,7 @@
 [Features](#-features) ·
 [How it works](#-how-it-works) ·
 [Java concepts](#-java-concepts-used) ·
-[Viva material](#-viva-material)
+[Team](#-team)
 
 </div>
 
@@ -85,7 +85,7 @@ Room number: 401
 ------------------------------------------------------------------
 Full name        : Atharv Bains
 Phone (10 digit) : 98765
-   [ FAIL ] Enter exactly 10 digits. Try again.
+   [ FAIL ] 10 digits, starting with 6, 7, 8 or 9. Try again.
 Phone (10 digit) : 9123456789
 Email            : atharv@gmail.com
 ID proof number  : P1234567
@@ -154,6 +154,7 @@ Confirm booking of Room 401 (Suite)? (y/n): y
 | `[7]` | **Reports** | Revenue, cancellations, rooms busy tonight, and a breakdown by room type |
 | 💾 | **Auto-save** | Every booking and cancellation is written to `bookings.txt` and loaded again at start-up |
 | 🛡 | **Input checks** | Name, phone, email, ID proof and dates are all validated. A typo never crashes the program |
+| 🧯 | **Safe loading** | A hand-edited `bookings.txt` can't break it: bad lines, invalid details and double-booked rooms are skipped with a warning |
 
 ### The rooms
 
@@ -170,7 +171,8 @@ Confirm booking of Room 401 (Suite)? (y/n): y
   A new guest *can* check in on the day the last guest checks out.
 - **Nights** = days from check-in to check-out. The check-out day is not charged.
 - **GST** is 5% when a room costs up to Rs. 7,500 a night, and 18% above that.
-- **Dates:** check-in can't be in the past, and check-out must be at least one day after check-in.
+- **Dates:** check-in can't be in the past or more than a year ahead, check-out must be at least one day after
+  check-in, and one booking can be at most 30 nights.
 - **Cancelling** only works for upcoming stays. A cancelled booking stays in the records, so the reports can count it.
 
 ---
@@ -207,7 +209,7 @@ Hotel-Room-Booking-System/
 ├── FileManager.java       saves / loads bookings.txt
 ├── Reports.java           revenue and occupancy with streams
 ├── Display.java           the # boxes, [STEP] labels, OK / FAIL, loading bar
-└── viva/                  presentation, script and viva notes
+└── viva/                  presentation material
 ```
 
 ### Saved data: `bookings.txt`
@@ -242,19 +244,6 @@ the program skips that line with a warning and still loads all the others.
 | Regex validation | `Customer` |
 | `Scanner`, `switch`, `String.format` | `Main`, `Display` |
 | `Thread.sleep()` | the loading bar in `Display` |
-
----
-
-## 🎓 Viva material
-
-Everything for the presentation is in [`viva/`](viva/):
-
-| File | What it is |
-|---|---|
-| [`Hotel_Room_Booking_System_Presentation.pptx`](viva/Hotel_Room_Booking_System_Presentation.pptx) | 14 slides. Each speaker's lines are in the speaker notes |
-| [`Hotel_Presentation_Script.docx`](viva/Hotel_Presentation_Script.docx) | The short spoken script (about 2.5 minutes) and a live-demo plan |
-| [`notes.html`](viva/notes.html) | Viva notes: code walkthrough, Java theory, about 45 likely questions, an MCQ test and flashcards. Open it in any browser; it works offline |
-| [`build/`](viva/build/) | Python scripts that regenerate the three files: `build.py`, then `make_script.py`, then `make_notes.py` |
 
 ---
 

@@ -219,7 +219,7 @@ Room number: 202
 [STEP 3/4]  Customer details
 ------------------------------------------------------------------
 Phone (10 digit) : 98765
-   [ FAIL ] Enter exactly 10 digits. Try again.
+   [ FAIL ] 10 digits, starting with 6, 7, 8 or 9. Try again.
 Phone (10 digit) : 9988776655''')}
 """)
 
@@ -239,6 +239,8 @@ GST is <strong>5%</strong> if the room costs up to Rs. 7,500 a night, else <stro
 Suite, 2 nights: 2 × 9,000 = 18,000 + 18% (3,240) = <strong>Rs. 21,240</strong>.</p>
 <h3>3 · Dates</h3>
 {code(grab("Hotel.java", "public static void checkDates", "}"), "Hotel.java")}
+<p>Two more limits: check-in at most <strong>one year ahead</strong> (<code>MAX_DAYS_AHEAD = 365</code>) and at most
+<strong>30 nights</strong> per booking (<code>MAX_NIGHTS = 30</code>).</p>
 <h3>4 · Cancelling</h3>
 <p>Only <strong>Upcoming</strong> bookings can be cancelled. A cancelled booking stays in the file (marked <code>true</code>) so
 the report can count cancellations — it is not deleted.</p>
@@ -294,10 +296,10 @@ sec("Code walkthrough", "w-booking", "Booking.java, Customer.java, Room.java", f
 once a booking is made, only its cancelled flag can change.</p>
 {code(grab("Customer.java", "public String getMaskedIdProof", "}"), "Customer.java — masking")}
 <p><code>"X".repeat(8) + "5474"</code> → <code>XXXXXXXX5474</code>. The full ID is saved in the file but never printed.</p>
-{code(grab("Customer.java", "public static boolean isValidName", "public static boolean isValidIdProof") + '\n    return s.matches("[A-Za-z0-9]{4,20}");\n}', "Customer.java — validation")}
-{table(["Regex", "Means"], [["<code>[A-Za-z ]{2,40}</code>", "2 to 40 letters or spaces"], ["<code>[0-9]{10}</code>", "exactly 10 digits"],
+{code(grab("Customer.java", "public static boolean isValidName", "public static boolean isValidIdProof") + '\n    return s.matches("[A-Za-z0-9]{6,20}");\n}', "Customer.java — validation")}
+{table(["Regex", "Means"], [["<code>[A-Za-z ]{2,40}</code>", "2 to 40 letters or spaces"], ["<code>[6-9][0-9]{9}</code>", "10 digits, the first one 6–9 (Indian mobile)"],
        ["<code>[^@ |]+@[^@ |]+\\.[^@ |]+</code>", "text @ text . text — no spaces, no extra @, no |"],
-       ["<code>[A-Za-z0-9]{4,20}</code>", "4 to 20 letters or digits"]])}
+       ["<code>[A-Za-z0-9]{6,20}</code>", "6 to 20 letters or digits (so masking always hides some of it)"]])}
 {code(grab("Room.java", "public class Room", "public double getPricePerNight") + "\n    // ... toString()\n}", "Room.java")}
 """)
 
@@ -323,7 +325,8 @@ sec("Code walkthrough", "w-file", "FileManager.java — saving and loading", f""
 {ul(["<strong>try-with-resources</strong>: anything opened in <code>try ( ... )</code> is closed automatically, even if an exception happens.",
      "<strong>BufferedWriter / BufferedReader</strong> wrap the file in a buffer so we write/read whole lines efficiently.",
      "<code>split(\"\\\\|\")</code>: <code>split</code> takes a regex, and <code>|</code> means OR in regex, so it is escaped.",
-     "One bad line throws inside its own <code>try</code>, gets reported, and the loop continues with the next line."])}
+     "One bad line throws inside its own <code>try</code>, gets reported, and the loop continues with the next line.",
+     "<code>parse()</code> checks a saved line the same way as typed input (guest details, check-out after check-in), because the file can be edited by hand. The Hotel constructor also skips a booking that would double-book a room."])}
 """)
 
 sec("Code walkthrough", "w-reports", "Reports.java — streams", f"""
@@ -534,9 +537,12 @@ P.append(qa("Why is GST 5% or 18%?", "Those are the GST slabs for hotel rooms in
 P.append(qa("How are booking IDs generated? Can two bookings get the same ID?", "<code>nextId</code> starts at 1001 and increases after each booking. On start-up it becomes highest saved ID + 1. The HashMap key is the ID, and a duplicate in the file is skipped, so IDs stay unique.", "Logic"))
 P.append(qa("What happens if bookings.txt is deleted?", "<code>file.exists()</code> is false, so <code>load()</code> returns an empty list and the hotel starts with no bookings. The file is created again on the next save.", "What if"))
 P.append(qa("What if someone edits bookings.txt and breaks a line?", "Each line is parsed inside its own try/catch. The broken line is skipped with a [ FAIL ] warning; all other lines still load.", "What if"))
+P.append(qa("What if bookings.txt can't be saved (read-only or full disk)?", "<code>FileManager.save()</code> throws <code>IOException</code>; <code>Main.save()</code> catches it, prints why, and returns false. Then the program says the booking is made but <strong>not saved</strong>, instead of pretending it worked.", "What if"))
+P.append(qa("What if someone edits bookings.txt so two bookings clash?", "While loading, Hotel checks each booking with <code>isAvailable()</code>. The first one is kept; the clashing one is skipped with a warning. Invalid guest details and check-out before check-in are also skipped.", "What if"))
+P.append(qa("Can someone book 5 years ahead or for 6 months?", "No. <code>checkDates()</code> allows check-in up to one year ahead and at most 30 nights per booking.", "What if"))
 P.append(qa("What if the user types letters in the menu?", "<code>readInt()</code> catches <code>NumberFormatException</code> and returns -1; the switch's <code>default</code> prints “choose 0 to 7”. No crash.", "What if"))
 P.append(qa("What if the user enters a wrong date format?", "<code>LocalDate.parse()</code> throws <code>DateTimeParseException</code>; <code>readDates()</code> catches it and shows an example of the right format.", "What if"))
-P.append(qa("Why can't you cancel an ongoing stay?", "The guest is already in the room. Hotel.cancel() throws if check-in is before today; Main also checks that status is “Upcoming” before asking.", "What if"))
+P.append(qa("Why can't you cancel an ongoing stay?", "The guest is already in the room. Hotel.cancel() throws unless check-in is after today; Main also checks that status is “Upcoming” before asking.", "What if"))
 P.append(qa("How would you add a new room or a new room type?", "New room: one line in the Hotel constructor, e.g. <code>rooms.add(new Room(402, RoomType.SUITE));</code>. New type: one constant in the enum, e.g. <code>PENTHOUSE(\"Penthouse\", 15000)</code>. Nothing else changes.", "Change"))
 P.append(qa("How would you move to a database?", "Only <code>FileManager</code> would change: replace the file code with JDBC (<code>PreparedStatement</code> INSERT/UPDATE, SELECT into a ResultSet). Hotel and Main wouldn't change, because all storage is in one class.", "Change"))
 P.append(qa("What if two receptionists book at the same time?", "Our app has one user at a time. With threads or a server, <code>book()</code> would need <code>synchronized</code> (or a database transaction) so two bookings can't both pass the availability check.", "Change"))
@@ -594,7 +600,7 @@ sec("Viva questions", "q-trace", "Read the code — predict the output", "".join
     qa("A booking from 2026-12-01 to 2026-12-04 in room 301. What is getNights() and getTotal()?",
        "Nights = 3. Rent = 3 × 4,000 = 12,000. 4,000 ≤ 7,500 so GST 5% = 600. Total = <strong>12,600</strong>.", "Trace"),
     qa('What does Display.line("Hi") print?', "<code>#  Hi</code> followed by 58 spaces and <code>  #</code> — 66 characters in total.", "Trace"),
-    qa('Customer.isValidPhone("98765 43210")?', "false — the space is not a digit, and <code>matches()</code> needs the whole string to be 10 digits.", "Trace"),
+    qa('Customer.isValidPhone("98765 43210")?', "false — the space is not a digit, and <code>matches()</code> needs the whole string to match.", "Trace"),
     qa('new Customer("A","1","a@b.c","AB12345678").getMaskedIdProof()?', "<code>XXXXXX5678</code> — 10 characters, so 6 X's + last 4.", "Trace"),
     qa("What if we remove `!cancelled &&` from overlaps()?", "Cancelled bookings would still block the room — the room would never become free again after cancelling.", "Trace"),
     qa("In Main's switch, what if we forget a break after case 1?", "Fall-through: after viewing rooms it would also run case 2 (check availability).", "Trace"),
@@ -666,7 +672,7 @@ CARDS = [
     ("Overlap rule", "in.isBefore(checkOut) && checkIn.isBefore(out) — and not cancelled."),
     ("GST rule", "≤ Rs. 7,500/night → 5%; above → 18%."),
     ("LocalDate", "Immutable date. parse(), now(), isBefore(), plusDays()."),
-    ("Regex [0-9]{10}", "Exactly ten digits — our phone check."),
+    ("Regex [6-9][0-9]{9}", "Ten digits starting with 6–9 — our phone check."),
     ("Generics", "Type parameter <T>: ArrayList<Room> holds only Rooms, no casting."),
     ("PreparedStatement", "Precompiled SQL with ? placeholders; prevents SQL injection."),
     ("synchronized", "Only one thread at a time in that method/block."),

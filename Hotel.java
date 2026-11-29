@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -14,6 +15,9 @@ public class Hotel {
     // HashMap: find any booking straight from its ID (key = booking ID, value = the Booking)
     private final HashMap<Integer, Booking> bookings = new HashMap<>();
     private int nextId = 1001; // booking IDs start at 1001
+
+    public static final int MAX_NIGHTS = 30;      // longest single stay
+    public static final int MAX_DAYS_AHEAD = 365; // how far ahead you can book
 
     public Hotel() {
         // 10 rooms: the first digit is the floor
@@ -32,6 +36,11 @@ public class Hotel {
         for (Booking b : FileManager.load(this)) {
             if (bookings.containsKey(b.getId())) {
                 Display.error("Skipped a second booking with the same ID " + b.getId());
+                continue;
+            }
+            // a hand-edited file could double-book a room; keep the first booking, skip the clash
+            if (!b.isCancelled() && !isAvailable(b.getRoom(), b.getCheckIn(), b.getCheckOut())) {
+                Display.error("Skipped booking " + b.getId() + ": room " + b.getRoom().getNumber() + " is already booked then");
                 continue;
             }
             bookings.put(b.getId(), b);
@@ -78,6 +87,10 @@ public class Hotel {
             throw new BookingException("Check-in date cannot be in the past.");
         if (!out.isAfter(in))
             throw new BookingException("Check-out must be at least one day after check-in.");
+        if (in.isAfter(LocalDate.now().plusDays(MAX_DAYS_AHEAD)))
+            throw new BookingException("Bookings can only be made up to one year ahead.");
+        if (ChronoUnit.DAYS.between(in, out) > MAX_NIGHTS)
+            throw new BookingException("One booking can be at most " + MAX_NIGHTS + " nights.");
     }
 
     /** Makes a booking after checking every rule. */
@@ -99,8 +112,8 @@ public class Hotel {
             throw new BookingException("No booking found with ID " + id + ".");
         if (b.isCancelled())
             throw new BookingException("Booking " + id + " is already cancelled.");
-        if (b.getCheckIn().isBefore(LocalDate.now()))
-            throw new BookingException("This stay has already started (" + b.getStatus() + "), so it can't be cancelled.");
+        if (!b.getCheckIn().isAfter(LocalDate.now()))
+            throw new BookingException("Only upcoming bookings can be cancelled. This one is " + b.getStatus() + ".");
         b.cancel();
     }
 
