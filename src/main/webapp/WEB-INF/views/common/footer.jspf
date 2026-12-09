@@ -1,0 +1,11 @@
+<%-- Bottom of every page. --%>
+</main>
+
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <p>Check-in from 12:00 noon. Check-out by 11:00 am. You pay at the front desk when you check out.</p>
+        <p>GST: 5% on rooms up to ₹7,500 a night, 18% above that.</p>
+    </div>
+</footer>
+</body>
+</html>

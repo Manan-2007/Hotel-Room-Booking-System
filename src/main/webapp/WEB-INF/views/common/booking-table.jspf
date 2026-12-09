@@ -1,0 +1,34 @@
+<%--
+  A table of bookings. Needs: list = the bookings to show.
+  The guest column only shows for the front desk.
+--%>
+<div class="table-wrap">
+    <table class="data">
+        <thead>
+        <tr>
+            <th scope="col">Booking</th>
+            <c:if test="${me.admin}"><th scope="col">Guest</th></c:if>
+            <th scope="col">Room</th>
+            <th scope="col">Check-in</th>
+            <th scope="col">Check-out</th>
+            <th scope="col" class="right">Nights</th>
+            <th scope="col" class="right">Total</th>
+            <th scope="col">Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <c:forEach items="${list}" var="row">
+            <tr>
+                <td><a href="${ctx}/booking?id=${row.id}">${row.id}</a></td>
+                <c:if test="${me.admin}"><td><c:out value="${row.guest.name}" /></td></c:if>
+                <td class="nowrap"><span class="room-cell">${row.room.number}</span> <span class="muted small">${row.room.type.label}</span></td>
+                <td class="nowrap">${row.checkInText}</td>
+                <td class="nowrap">${row.checkOutText}</td>
+                <td class="right num">${row.nights}</td>
+                <td class="right num">₹<fmt:formatNumber value="${row.total}" pattern="#,##0.00" /></td>
+                <td><span class="badge badge-${row.statusCss}">${row.statusLabel}</span></td>
+            </tr>
+        </c:forEach>
+        </tbody>
+    </table>
+</div>

@@ -1,3 +1,14 @@
+# Maven build output (target/hotel.war, compiled classes, the Tomcat that cargo downloads)
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
 *.class
 .DS_Store
 __pycache__/

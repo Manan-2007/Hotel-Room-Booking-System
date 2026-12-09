@@ -1,9 +1,11 @@
+package com.hotel.service;
+
 /**
- * Our own exception for "this booking can't be done" - a past date, a room that is
- * already taken, a booking that can't be cancelled, and so on.
+ * Our own exception for "this can't be done": a past date, a room that is already taken,
+ * a booking that can't be cancelled any more, and so on. The message is shown to the user.
  *
  * It extends Exception, so it is a CHECKED exception: the compiler forces every caller
- * of Hotel.book() and Hotel.cancel() to handle it with try/catch.
+ * of BookingService.book(), cancel(), checkIn() and checkOut() to handle it.
  */
 public class BookingException extends Exception {
     public BookingException(String message) {

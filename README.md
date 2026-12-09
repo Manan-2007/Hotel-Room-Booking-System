@@ -9,17 +9,19 @@
 ##################################################################
 ```
 
-**Book rooms, print GST bills and track every stay, all from the terminal.**
+**A hotel booking website: guests find a free room, book it and see the bill with GST.
+The front desk checks them in and out.**
 
-![Java](https://img.shields.io/badge/Java-11%2B-b07219?style=flat-square&logo=openjdk&logoColor=white)
-![Runs in](https://img.shields.io/badge/runs%20in-terminal-22252B?style=flat-square&logo=gnometerminal&logoColor=white)
-![Dependencies](https://img.shields.io/badge/dependencies-none-35605E?style=flat-square)
-![Files](https://img.shields.io/badge/source-10%20.java%20files-A57F45?style=flat-square)
+![Java](https://img.shields.io/badge/Java-17%2B-b07219?style=flat-square&logo=openjdk&logoColor=white)
+![Servlets](https://img.shields.io/badge/Servlets%20%2B%20JSP-Tomcat%2010.1-22252B?style=flat-square&logo=apachetomcat&logoColor=white)
+![JDBC](https://img.shields.io/badge/JDBC-PreparedStatement-35605E?style=flat-square)
+![MySQL](https://img.shields.io/badge/MySQL-8%2B-A57F45?style=flat-square&logo=mysql&logoColor=white)
 
 [Quick start](#-quick-start) ·
-[What it looks like](#-what-it-looks-like) ·
+[Screens](#-screens) ·
 [Features](#-features) ·
 [How it works](#-how-it-works) ·
+[Database](#-database) ·
 [Java concepts](#-java-concepts-used)
 
 </div>
@@ -28,151 +30,110 @@
 
 ## ⚡ Quick start
 
+You need **JDK 17 or newer** and **MySQL 8 or newer**. Maven and Tomcat are downloaded for you.
+
+**1. Create the database** (asks for your MySQL root password):
+
 ```bash
-git clone https://github.com/Manan-2007/Hotel-Room-Booking-System.git
-cd Hotel-Room-Booking-System
-javac *.java
-java Main
+mysql -u root -p < database/hotel_booking.sql
 ```
 
-That's it. You don't need a database, an IDE or any libraries, just a JDK (Java 11 or newer).
-The program creates `bookings.txt` the first time you book a room.
+This makes the `hotel_booking` database with its tables, the 10 rooms, some demo bookings and a MySQL
+user called `hotel_app` that the website logs in with. Run it again any time to reset the demo data.
+
+**2. Start the website:**
+
+```bash
+./mvnw package cargo:run
+```
+
+On Windows use `mvnw.cmd package cargo:run`. The first run downloads Maven and Tomcat, so it takes a minute.
+When you see `Press Ctrl-C to stop the container...`, open **http://localhost:8080/hotel**.
+
+**3. Log in with a demo account**, or create your own from the menu bar:
+
+| Who | Email | Password |
+|---|---|---|
+| Front desk (admin) | `admin@example.com` | `admin123` |
+| Guest | `manan@example.com`, `arshpreet@example.com`, `atharv@example.com`, `riya@example.com` | `guest123` |
+
+### Running it from an IDE
+
+| IDE | How |
+|---|---|
+| **IntelliJ IDEA** | Open the folder (it's a Maven project). In the Maven panel, run *Execute Maven Goal* → `package cargo:run` |
+| **Eclipse** (Enterprise Java) | *File → Import → Existing Maven Projects*, then right-click the project → *Run As → Run on Server* → Tomcat 10.1 |
+| **VS Code** | Install the *Extension Pack for Java*, then run `./mvnw package cargo:run` in the terminal |
+
+Already have Tomcat 10.1 or newer? `./mvnw package` builds `target/hotel.war`. Copy it into Tomcat's `webapps` folder.
 
 ---
 
-## 🖥 What it looks like
+## 🖥 Screens
 
-### The main menu
+| Home: tonight's key rack | Rooms: search by type and dates |
+|---|---|
+| ![Home page](docs/screenshots/home.jpg) | ![Rooms page](docs/screenshots/rooms.jpg) |
+| **Front desk: check-in, check-out, revenue** | **A booking and its bill** |
+| ![Front desk](docs/screenshots/front-desk.jpg) | ![Bill](docs/screenshots/bill.jpg) |
 
-```text
-   >> Loaded 4 saved booking(s) from bookings.txt
-
-##################################################################
-#  MAIN MENU                                today: 2026-11-29    #
-##################################################################
-#  [1]  View all rooms                                           #
-#  [2]  Check room availability                                  #
-#  [3]  Book a room                                              #
-#  [4]  Cancel a booking                                         #
-#  [5]  View a bill                                              #
-#  [6]  List all bookings                                        #
-#  [7]  Reports                                                  #
-#----------------------------------------------------------------#
-#  [0]  Exit                                                     #
-##################################################################
-Enter your choice: 3
-```
-
-### Booking a room: 4 guided steps
-
-Each step prints what the program is doing, and wrong input gets a clear message and another try.
-
-```text
-[STEP 1/4]  Enter your dates
-------------------------------------------------------------------
-Check-in  (YYYY-MM-DD): 2026-12-10
-Check-out (YYYY-MM-DD): 2026-12-12
-
-[STEP 2/4]  Choose a room
-------------------------------------------------------------------
-   >> Checking 10 rooms against every booking for clashes...
-   >> 10 room(s) free from 2026-12-10 to 2026-12-12
-Room number: 401
-   [  OK  ] Room 401 (Suite) selected
-
-[STEP 3/4]  Customer details
-------------------------------------------------------------------
-Full name        : Atharv Bains
-Phone (10 digit) : 98765
-   [ FAIL ] 10 digits, starting with 6, 7, 8 or 9. Try again.
-Phone (10 digit) : 9123456789
-Email            : atharv@gmail.com
-ID proof number  : P1234567
-
-[STEP 4/4]  Confirm and save
-------------------------------------------------------------------
-Confirm booking of Room 401 (Suite)? (y/n): y
-   >> Calling hotel.book() - it checks the dates and the room once more...
-   Saving to bookings.txt  [####################] 100%
-   [  OK  ] Booking confirmed! Your booking ID is 1001
-```
-
-### The bill (GST included, ID proof masked)
-
-```text
-##################################################################
-#  BILL  -  BOOKING #1001  [UPCOMING]                            #
-##################################################################
-#  Customer  : Atharv Bains                                      #
-#  Phone     : 9123456789                                        #
-#  Email     : atharv@gmail.com                                  #
-#  ID proof  : XXXX4567                                          #
-#----------------------------------------------------------------#
-#  Room      : 401 (Suite)                                       #
-#  Check-in  : 2026-12-10                                        #
-#  Check-out : 2026-12-12   (2 night(s))                         #
-#----------------------------------------------------------------#
-#  Room rent  (Rs. 9,000 x 2 night(s))      Rs.    18,000.00     #
-#  GST 18%                                  Rs.     3,240.00     #
-#----------------------------------------------------------------#
-#  TOTAL TO PAY                             Rs.    21,240.00     #
-##################################################################
-```
-
-### Reports for the manager
-
-```text
-##################################################################
-#  REPORTS  -  2026-11-29                                        #
-##################################################################
-#  Total revenue      : Rs. 32,790.00  (excl. cancelled)         #
-#  Bookings           : 3 active/completed, 1 cancelled          #
-#  Rooms busy tonight : 1 of 10                                  #
-#----------------------------------------------------------------#
-#  TYPE      ROOMS   BOOKINGS      REVENUE (Rs.)                 #
-#----------------------------------------------------------------#
-#  Single        3          1           3,150.00                 #
-#  Double        4          0               0.00                 #
-#  Deluxe        2          1           8,400.00                 #
-#  Suite         1          1          21,240.00                 #
-##################################################################
-```
+The home page shows the hotel's **key rack** for tonight: a key on its hook means the room is free, an
+empty hook means it's taken. Click any key to open that room.
 
 ---
 
 ## ✨ Features
 
-| | Feature | Details |
-|---|---|---|
-| `[1]` | **View all rooms** | All 10 rooms with their price, GST rate, and whether each is free or occupied tonight |
-| `[2]` | **Check availability** | Every room that is free between any two dates |
-| `[3]` | **Book a room** | 4 guided steps: dates, room, guest details, confirm. Then the bill is printed |
-| `[4]` | **Cancel a booking** | Only for upcoming stays. The room becomes free again straight away |
-| `[5]` | **View a bill** | Nights × rate + GST, with the guest's ID proof masked (`XXXXXXXX5474`) |
-| `[6]` | **List all bookings** | Sorted by check-in date, with a live status: Upcoming, Ongoing, Completed or Cancelled |
-| `[7]` | **Reports** | Revenue, cancellations, rooms busy tonight, and a breakdown by room type |
-| 💾 | **Auto-save** | Every booking and cancellation is written to `bookings.txt` and loaded again at start-up |
-| 🛡 | **Input checks** | Name, phone, email, ID proof and dates are all validated. A typo never crashes the program |
-| 🧯 | **Safe loading** | A hand-edited `bookings.txt` can't break it: bad lines, invalid details and double-booked rooms are skipped with a warning |
+Every feature from the project brief, and where it lives:
+
+| Feature | What it does | Page | Code |
+|---|---|---|---|
+| **Registration and login** | Name, email, mobile, ID proof and password, each checked. Passwords are stored as salted PBKDF2 hashes | `/register`, `/login` | `RegisterServlet`, `LoginServlet`, `PasswordUtil`, `Validator` |
+| **Available rooms** | All 10 rooms with tonight's state, and the rates table | `/` | `HomeServlet` |
+| **Search by category** | Single, Double, Deluxe or Suite (or any type) | `/rooms?type=DELUXE` | `RoomsServlet`, `RoomDAO.findByType` |
+| **Check availability** | Pick dates; free rooms are listed first, each with the full price | `/rooms`, `/room?no=301` | `BookingService.takenRooms`, `Booking.overlaps` |
+| **Book a room** | Choose guests, confirm, get a booking ID and the bill | `/room` → `/book` | `BookServlet`, `BookingService.book` (a JDBC transaction) |
+| **Cancel a booking** | Free until the day before check-in; the room is free again at once | `/booking?id=…` | `CancelServlet`, `BookingService.cancel` |
+| **Check-in and check-out** | Front desk lists today's arrivals and staying guests, with one-click buttons | `/admin` | `AdminServlet`, `FrontDeskServlet` |
+| **Booking charges** | Nights × price + GST (5% or 18%), shown before booking and on the bill | `/room`, `/booking` | `Booking.getSubtotal / getGst / getTotal` |
+| **Booking history** | Guests see their own bookings; the front desk sees all, filtered by status | `/my-bookings`, `/admin` | `MyBookingsServlet`, `BookingDAO.findByUser` |
+| **Reports** | Revenue booked and paid, rooms in use tonight, revenue by room type | `/admin` | `Report` (streams) |
+
+**Also:** pages that need a login send you to the login page and bring you back afterwards, guests can only
+see their own bookings, every message says what went wrong and how to fix it, and it works on a phone.
 
 ### The rooms
 
-| Rooms | Type | Price / night | GST |
-|---|---|---:|---:|
-| 101 – 103 | Single | Rs. 1,500 | 5% |
-| 201 – 204 | Double | Rs. 2,500 | 5% |
-| 301 – 302 | Deluxe | Rs. 4,000 | 5% |
-| 401 | Suite | Rs. 9,000 | 18% |
+| Rooms | Type | Sleeps | Price / night | GST |
+|---|---|---:|---:|---:|
+| 101 – 103 | Single | 1 | ₹1,500 | 5% |
+| 201 – 204 | Double | 2–3 | ₹2,500 | 5% |
+| 301 – 302 | Deluxe | 3 | ₹4,000 | 5% |
+| 401 | Suite | 4 | ₹9,000 | 18% |
 
 ### The rules
 
-- **No double bookings.** Two stays clash when each one starts before the other one ends.
-  A new guest *can* check in on the day the last guest checks out.
+- **No double bookings.** Two stays clash when each one starts before the other one ends, so a new guest
+  *can* arrive on the day the last one leaves. The check and the save happen in one transaction with the room
+  locked, so two people pressing *Book* at the same moment can't both get it.
 - **Nights** = days from check-in to check-out. The check-out day is not charged.
-- **GST** is 5% when a room costs up to Rs. 7,500 a night, and 18% above that.
-- **Dates:** check-in can't be in the past or more than a year ahead, check-out must be at least one day after
-  check-in, and one booking can be at most 30 nights.
-- **Cancelling** only works for upcoming stays. A cancelled booking stays in the records, so the reports can count it.
+- **GST** is 5% when a room costs up to ₹7,500 a night, and 18% above that.
+- **Dates:** check-in can't be in the past or more than a year ahead, check-out must be after check-in,
+  and one booking can be at most 30 nights.
+- **Cancelling** is allowed until the day before check-in. A cancelled booking stays in the history.
+- **Check-in** is allowed from the check-in date. **Check-out** marks the bill as paid and frees the room.
+- The price is saved with each booking, so changing a room's price later doesn't change old bills.
+
+A booking moves through these states:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> BOOKED : guest books
+    BOOKED --> CHECKED_IN : front desk, from the check-in date
+    CHECKED_IN --> CHECKED_OUT : front desk, bill paid
+    BOOKED --> CANCELLED : guest, until the day before
+```
 
 ---
 
@@ -180,48 +141,146 @@ Confirm booking of Room 401 (Suite)? (y/n): y
 
 ```mermaid
 flowchart LR
-    Main["Main<br/><small>menu + input</small>"] -->|"book() / cancel()"| Hotel["Hotel<br/><small>rooms, bookings, rules</small>"]
-    Hotel -. "throws BookingException" .-> Main
-    Hotel -->|HashMap| Booking["Booking<br/><small>stay + bill</small>"]
-    Hotel -->|ArrayList| Room
-    Booking --> Customer
-    Booking --> Room
-    Room --> RoomType["RoomType<br/><small>enum: prices</small>"]
-    Hotel --> FileManager --> File[("bookings.txt")]
-    Main --> Reports["Reports<br/><small>streams</small>"]
+    B["Browser<br/><small>HTML + CSS</small>"] -->|"GET / POST"| F["AuthFilter<br/><small>logged in?</small>"]
+    F --> S["Servlets<br/><small>one per page</small>"]
+    S -->|"forward"| J["JSP views<br/><small>WEB-INF/views</small>"]
+    J -->|"HTML"| B
+    S --> SV["BookingService<br/><small>the rules</small>"]
+    SV -. "throws BookingException" .-> S
+    S --> D["DAOs<br/><small>SQL only</small>"]
+    SV --> D
+    D -->|"JDBC<br/>PreparedStatement"| DB[("MySQL<br/>hotel_booking")]
 ```
 
-`Main` only handles the screen, and every rule lives in `Hotel`. If a rule is broken, `Hotel` throws a
-`BookingException` and `Main` catches it and shows the reason.
+1. The browser sends a request, e.g. `GET /rooms?checkIn=2026-12-10&checkOut=2026-12-12&type=DELUXE`.
+2. `AuthFilter` runs first for private pages. Not logged in? It redirects to `/login`.
+3. The servlet reads the parameters and asks `BookingService` or a DAO for data.
+4. The DAO runs SQL through JDBC and turns each row of the `ResultSet` into a Java object.
+5. The servlet puts the objects on the request and forwards to a JSP, which writes the HTML.
 
-### Project structure
+Forms use **Post/Redirect/Get**: after booking, the servlet redirects to the bill, so refreshing the page
+can't book the room twice.
+
+### Booking a room, step by step
+
+```text
+BookServlet.doPost()
+ └─ BookingService.book(guest, room 302, 12 Dec, 14 Dec, 2 guests)
+     ├─ checkDates()                     not in the past, max 30 nights...    else BookingException
+     ├─ roomDAO.findByNumber(302)        does the room exist, enough beds?    else BookingException
+     ├─ con.setAutoCommit(false)         start a transaction
+     ├─ bookingDAO.lockRoom()            SELECT ... FOR UPDATE: others wait here
+     ├─ bookingDAO.findActiveForRoom()   any clash?  Booking.overlaps()       else rollback + BookingException
+     ├─ bookingDAO.insert()              INSERT INTO bookings ...             MySQL gives back the ID
+     └─ con.commit()                     saved, lock released
+ └─ redirect to /booking?id=1008         the bill
+```
+
+---
+
+## 🗄 Database
+
+Three tables. `database/hotel_booking.sql` creates them and fills in the demo data.
+
+```mermaid
+erDiagram
+    users ||--o{ bookings : makes
+    rooms ||--o{ bookings : "is booked in"
+    users {
+        int user_id PK
+        varchar full_name
+        varchar email UK
+        char phone
+        varchar id_proof
+        varchar password_hash
+        enum role "CUSTOMER or ADMIN"
+    }
+    rooms {
+        int room_number PK
+        enum category "SINGLE DOUBLE DELUXE SUITE"
+        decimal price_per_night
+        int capacity
+        varchar bed_type
+        int size_sqft
+        varchar view_type
+        varchar amenities
+    }
+    bookings {
+        int booking_id PK "starts at 1001"
+        int user_id FK
+        int room_number FK
+        date check_in
+        date check_out
+        int guests
+        decimal price_per_night "price when booked"
+        decimal total_amount "rent + GST"
+        enum status "BOOKED CHECKED_IN CHECKED_OUT CANCELLED"
+        datetime booked_at
+        datetime checked_in_at
+        datetime checked_out_at
+        datetime cancelled_at
+    }
+```
+
+The demo bookings are dated from the day you run the script, so there is always a guest arriving today,
+one leaving today, one staying, one coming up, one cancelled and two past stays.
+
+The website connects with the settings in [`src/main/resources/db.properties`](src/main/resources/db.properties).
+To use your own MySQL user instead of `hotel_app`, change `db.user` and `db.password` there.
+
+---
+
+## 📁 Project structure
 
 ```text
 Hotel-Room-Booking-System/
-├── Main.java              menu, keyboard input, the 4-step booking
-├── Hotel.java             rooms (ArrayList), bookings (HashMap), the rules
-├── Booking.java           one stay: nights, GST, total, status, overlap check
-├── Customer.java          guest details + validation + ID masking
-├── Room.java              room number + type
-├── RoomType.java          enum: SINGLE, DOUBLE, DELUXE, SUITE with prices
-├── BookingException.java  our own checked exception
-├── FileManager.java       saves / loads bookings.txt
-├── Reports.java           revenue and occupancy with streams
-├── Display.java           the # boxes, [STEP] labels, OK / FAIL, loading bar
-└── viva/                  presentation material
+├── pom.xml                         Maven: dependencies + the Tomcat runner (cargo)
+├── mvnw, mvnw.cmd                  Maven wrapper: no need to install Maven
+├── database/
+│   └── hotel_booking.sql           tables, rooms, demo users and bookings, the app's MySQL user
+├── src/main/java/com/hotel/
+│   ├── model/                      plain Java objects, one per table
+│   │   ├── Room.java               number, type, price, beds, size, view, amenities
+│   │   ├── RoomType.java           enum: SINGLE, DOUBLE, DELUXE, SUITE
+│   │   ├── User.java               guest or front desk; ID masking
+│   │   ├── Booking.java            dates, nights, GST, total, overlap and status rules
+│   │   └── BookingStatus.java      enum: BOOKED, CHECKED_IN, CHECKED_OUT, CANCELLED
+│   ├── dao/                        all the SQL (JDBC)
+│   │   ├── DBConnection.java       reads db.properties, opens connections
+│   │   ├── UserDAO.java            find by email, register
+│   │   ├── RoomDAO.java            all rooms, by type, by number
+│   │   └── BookingDAO.java         insert, find, history, lock, change status
+│   ├── service/
+│   │   ├── BookingService.java     the rules: availability, book, cancel, check-in, check-out
+│   │   ├── BookingException.java   our checked exception; its message is shown on the page
+│   │   └── Report.java             front desk numbers, with streams
+│   ├── util/
+│   │   ├── Validator.java          regex checks for every form field
+│   │   └── PasswordUtil.java       salted PBKDF2 password hashes
+│   └── web/                        servlets: one per page or action
+│       ├── BaseServlet.java        shared helpers (every servlet extends it)
+│       ├── AuthFilter.java         login check for private pages, admin check for /admin
+│       ├── HomeServlet.java        /
+│       ├── RoomsServlet.java       /rooms
+│       ├── RoomServlet.java        /room
+│       ├── LoginServlet.java       /login        RegisterServlet.java   /register
+│       ├── LogoutServlet.java      /logout       BookServlet.java       /book
+│       ├── BookingServlet.java     /booking      CancelServlet.java     /cancel
+│       ├── MyBookingsServlet.java  /my-bookings  AdminServlet.java      /admin
+│       └── FrontDeskServlet.java   /admin/check-in, /admin/check-out
+├── src/main/resources/
+│   └── db.properties               MySQL address, user, password
+├── src/main/webapp/
+│   ├── css/style.css               the whole look, including the key rack
+│   └── WEB-INF/
+│       ├── web.xml                 UTF-8, session timeout, error pages
+│       └── views/                  JSP pages (HTML + JSTL tags), reachable only through servlets
+│           ├── home.jsp  rooms.jsp  room.jsp  booking.jsp  my-bookings.jsp
+│           ├── admin.jsp  login.jsp  register.jsp  error.jsp
+│           └── common/             header, footer, key rack, bookings table
+├── docs/screenshots/               the pictures in this README
+└── viva/                           presentation material
 ```
-
-### Saved data: `bookings.txt`
-
-One booking per line, with fields separated by `|`:
-
-```text
-id  |name          |phone     |email           |id proof    |room|check-in  |check-out |cancelled
-1001|Atharv Bains  |9123456789|atharv@gmail.com|P1234567    |401 |2026-12-10|2026-12-12|false
-```
-
-(The spaces above are only there for readability. The real file has none.) If someone breaks a line by hand,
-the program skips that line with a warning and still loads all the others.
 
 ---
 
@@ -229,20 +288,39 @@ the program skips that line with a warning and still loads all the others.
 
 | Concept | Where |
 |---|---|
-| Classes, objects, constructors, `this` | `Room`, `Customer`, `Booking` |
+| Classes, objects, constructors, `this` | `Room`, `User`, `Booking` |
 | Encapsulation (`private final` + getters) | every model class |
-| `static` methods and constants | `Display`, `Customer.isValidPhone()`, `Booking.GST_LIMIT` |
-| Enum with fields and a constructor | `RoomType` |
-| Inheritance | `BookingException extends Exception` |
-| Custom checked exceptions, `throw` / `throws` / `try-catch` | `Hotel.book()`, `Hotel.cancel()`, `Main` |
-| `ArrayList`, `HashMap`, generics | `Hotel` |
-| `Comparator` + method references | `Hotel.getBookings()` |
-| Streams and lambdas | `Reports` |
-| File I/O with try-with-resources | `FileManager` |
-| Date API (`LocalDate`, `ChronoUnit`) | `Booking`, `Hotel` |
-| Regex validation | `Customer` |
-| `Scanner`, `switch`, `String.format` | `Main`, `Display` |
-| `Thread.sleep()` | the loading bar in `Display` |
+| Inheritance | every servlet `extends BaseServlet extends HttpServlet`; `BookingException extends Exception` |
+| Interfaces | `AuthFilter implements Filter` |
+| Enums with fields, constructors and methods | `RoomType`, `BookingStatus`, `User.Role` |
+| Nested classes | `User.Role`, `Report.TypeRow` |
+| `static` methods, blocks and constants | `Validator`, `DBConnection`'s static block, `Booking.GST_LIMIT` |
+| Custom checked exception, `throw` / `throws` / `try-catch` / multi-catch | `BookingService`, every servlet |
+| **JDBC**: `Connection`, `PreparedStatement`, `ResultSet`, generated keys | `dao/` |
+| **JDBC transaction**: `setAutoCommit(false)`, `commit()`, `rollback()`, `SELECT ... FOR UPDATE` | `BookingService.book()` |
+| try-with-resources | every DAO method (connections always closed) |
+| Collections: `ArrayList`, `HashMap`, `HashSet`, `TreeMap`, `EnumMap`, `LinkedHashMap` | servlets, `BookingService.takenRooms()` |
+| `Comparator` chains + method references | `RoomsServlet` (free rooms first), `AdminServlet` |
+| Streams, lambdas, `Collectors.groupingBy / partitioningBy / counting` | `Report`, `HomeServlet`, `MyBookingsServlet`, `AdminServlet` |
+| Generics | `List<Booking>`, `Map<Integer, List<Room>>` |
+| Varargs | `BookingDAO.query(String sql, int... params)` |
+| Date API (`LocalDate`, `LocalDateTime`, `ChronoUnit`, `DateTimeFormatter`) | `Booking`, `BookingService` |
+| Regex validation | `Validator` |
+| Security: hashing (`SecretKeyFactory`, `SecureRandom`), SQL-injection-safe queries, HTML escaping | `PasswordUtil`, DAOs, `<c:out>` in JSPs |
+| Servlets: `doGet` / `doPost`, `@WebServlet`, `@WebFilter`, sessions, forward vs redirect | `web/` |
+| JSP + JSTL + EL: `<c:forEach>`, `<c:if>`, `<c:choose>`, `<fmt:formatNumber>`, `${...}` | `WEB-INF/views/` |
+
+---
+
+## 🛠 If something goes wrong
+
+| You see | Fix |
+|---|---|
+| `Access denied for user 'hotel_app'` | Run `database/hotel_booking.sql` again, or put your own MySQL user and password in `db.properties` |
+| `Communications link failure` | MySQL isn't running. Start it, then reload the page |
+| `Public Key Retrieval is not allowed` | Add `?allowPublicKeyRetrieval=true` to the end of `db.url` in `db.properties` |
+| `Address already in use` / port 8080 busy | Stop the other server, or change `cargo.servlet.port` in `pom.xml` |
+| Old styling after changing `style.css` | Raise the `?v=` number on the stylesheet link in `WEB-INF/views/common/header.jspf` |
 
 ---
 
