@@ -26,7 +26,7 @@ public class BookingDAO {
           + "       b.status, b.booked_at, b.checked_in_at, b.checked_out_at, b.cancelled_at, "
           + "       u.user_id, u.full_name, u.email, u.phone, u.id_proof, u.role, "
           + "       r.room_number, r.category, r.price_per_night, r.capacity, r.bed_type, "
-          + "       r.size_sqft, r.view_type, r.amenities, r.description "
+          + "       r.size_sqft, r.view_type, r.amenities, r.description, r.photo "
           + "FROM bookings b "
           + "JOIN users u ON u.user_id = b.user_id "
           + "JOIN rooms r ON r.room_number = b.room_number ";
@@ -69,6 +69,54 @@ public class BookingDAO {
     /** Every booking, for the front desk. */
     public List<Booking> findAll() throws SQLException {
         return query(SELECT + "ORDER BY b.check_in DESC, b.booking_id DESC");
+    }
+
+    /**
+     * The front desk's search box and status tabs. text matches part of the guest's name or email,
+     * or a booking ID / room number exactly. Empty text or a null status means "don't filter on it".
+     * LIKE with a ? placeholder is still a PreparedStatement, so the search text can't change the SQL.
+     */
+    public List<Booking> search(String text, BookingStatus status) throws SQLException {
+        StringBuilder sql = new StringBuilder(SELECT + "WHERE 1 = 1 ");
+        List<Object> params = new ArrayList<>();
+        if (text != null && !text.isBlank()) {
+            sql.append("AND (u.full_name LIKE ? OR u.email LIKE ? "
+                     + "OR CAST(b.booking_id AS CHAR) = ? OR CAST(b.room_number AS CHAR) = ?) ");
+            String like = "%" + text.trim() + "%";
+            params.add(like);
+            params.add(like);
+            params.add(text.trim());
+            params.add(text.trim());
+        }
+        if (status != null) {
+            sql.append("AND b.status = ? ");
+            params.add(status.name());
+        }
+        sql.append("ORDER BY b.check_in DESC, b.booking_id DESC");
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
+            return readAll(ps);
+        }
+    }
+
+    /**
+     * Saves new dates / guests and the new total for a booking that hasn't started yet.
+     * Runs inside BookingService.changeStay()'s transaction, so it takes that Connection.
+     */
+    public void updateStay(Connection con, int id, LocalDate in, LocalDate out, int guests, double total)
+            throws SQLException {
+        String sql = "UPDATE bookings SET check_in = ?, check_out = ?, guests = ?, total_amount = ? "
+                   + "WHERE booking_id = ? AND status = 'BOOKED'";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setObject(1, in);
+            ps.setObject(2, out);
+            ps.setInt(3, guests);
+            ps.setDouble(4, total);
+            ps.setInt(5, id);
+            if (ps.executeUpdate() != 1) throw new SQLException("Booking " + id + " could not be updated");
+        }
     }
 
     /** Bookings that still hold their room (confirmed or checked in). Used to work out availability. */

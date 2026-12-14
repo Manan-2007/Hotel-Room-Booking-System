@@ -102,6 +102,48 @@ public class BookingService {
         change(b, BookingStatus.CANCELLED);
     }
 
+    /**
+     * A guest moves their stay to new dates or changes the number of guests, until the day before
+     * check-in. Same room, same price per night; the total is worked out again. Like book(), the
+     * clash check and the UPDATE run in one transaction with the room locked.
+     */
+    public Booking changeStay(int bookingId, User user, LocalDate in, LocalDate out, int guests)
+            throws BookingException, SQLException {
+        Booking old = bookingDAO.findById(bookingId);
+        if (old == null || (!user.isAdmin() && old.getGuest().getId() != user.getId()))
+            throw new BookingException("No booking found with ID " + bookingId + ".");
+        if (!old.canChange())
+            throw new BookingException("Bookings can be changed until the day before check-in.");
+        checkDates(in, out);
+        Room room = old.getRoom();
+        if (guests < 1 || guests > room.getCapacity())
+            throw new BookingException("Room " + room.getNumber() + " is for " + room.getCapacity()
+                    + (room.getCapacity() == 1 ? " guest" : " guests") + " at most.");
+
+        // the same room and price, with the new dates; getTotal() works out the new bill
+        Booking changed = new Booking(old.getGuest(), room, in, out, guests, old.getPricePerNight());
+        changed.setId(bookingId);
+        changed.setBookedAt(old.getBookedAt());
+
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                bookingDAO.lockRoom(con, room.getNumber());
+                for (Booking other : bookingDAO.findActiveForRoom(con, room.getNumber())) {
+                    if (other.getId() != bookingId && other.overlaps(in, out))
+                        throw new BookingException("Room " + room.getNumber() + " is already booked on some of "
+                                + "those nights. Pick other dates.");
+                }
+                bookingDAO.updateStay(con, bookingId, in, out, guests, changed.getTotal());
+                con.commit();
+            } catch (BookingException | SQLException e) {
+                con.rollback();
+                throw e;
+            }
+        }
+        return changed;
+    }
+
     /** Front desk: the guest has arrived. */
     public Booking checkIn(int bookingId) throws BookingException, SQLException {
         Booking b = find(bookingId);

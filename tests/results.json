@@ -1,0 +1,416 @@
+{
+  "run_at": "14 Dec 2026, 19:32",
+  "base": "http://localhost:8081/hotel",
+  "passed": 51,
+  "total": 51,
+  "cases": [
+    {
+      "id": "T01",
+      "area": "Rooms",
+      "name": "Home page loads and counts tonight's free rooms",
+      "expected": "HTTP 200 and 'x of 10 rooms free tonight'",
+      "actual": "HTTP 200, '8 of 10 rooms free tonight'",
+      "status": "PASS"
+    },
+    {
+      "id": "T02",
+      "area": "Rooms",
+      "name": "Rooms page lists every room for free future dates",
+      "expected": "10 room cards",
+      "actual": "HTTP 200, 10 room cards",
+      "status": "PASS"
+    },
+    {
+      "id": "T03",
+      "area": "Rooms",
+      "name": "Search by category (Deluxe)",
+      "expected": "2 cards, both Deluxe",
+      "actual": "2 cards: ['Deluxe']",
+      "status": "PASS"
+    },
+    {
+      "id": "T04",
+      "area": "Rooms",
+      "name": "Availability for tonight marks booked rooms as taken",
+      "expected": "rooms 102 (arriving) and 301 (staying) taken",
+      "actual": "taken tonight: ['102', '301']",
+      "status": "PASS"
+    },
+    {
+      "id": "T05",
+      "area": "Validation",
+      "name": "Check-out before check-in is refused",
+      "expected": "'Check-out must be at least one day after check-in.'",
+      "actual": "message shown: 'Check-out must be at least one day after check-in.'",
+      "status": "PASS"
+    },
+    {
+      "id": "T06",
+      "area": "Validation",
+      "name": "Check-in in the past is refused",
+      "expected": "'Check-in can't be in the past.'",
+      "actual": "message shown: 'Check-in can't be in the past.'",
+      "status": "PASS"
+    },
+    {
+      "id": "T07",
+      "area": "Validation",
+      "name": "A stay longer than 30 nights is refused",
+      "expected": "'One booking can be at most 30 nights.'",
+      "actual": "message shown: 'One booking can be at most 30 nights.'",
+      "status": "PASS"
+    },
+    {
+      "id": "T08",
+      "area": "Rooms",
+      "name": "Room details page",
+      "expected": "Deluxe room 302, ₹4,000 and its amenities",
+      "actual": "HTTP 200, price and amenities shown",
+      "status": "PASS"
+    },
+    {
+      "id": "T09",
+      "area": "Rooms",
+      "name": "A room that doesn't exist",
+      "expected": "HTTP 404 page",
+      "actual": "HTTP 404",
+      "status": "PASS"
+    },
+    {
+      "id": "T10",
+      "area": "Billing",
+      "name": "Bill preview, Suite 401 for 2 nights (18% GST)",
+      "expected": "₹21,240.00 (18,000 + 3,240)",
+      "actual": "total ₹21,240.00",
+      "status": "PASS"
+    },
+    {
+      "id": "T11",
+      "area": "Billing",
+      "name": "Bill preview, Deluxe 301 for 2 nights (5% GST)",
+      "expected": "₹8,400.00 (8,000 + 400)",
+      "actual": "total ₹8,400.00",
+      "status": "PASS"
+    },
+    {
+      "id": "T12",
+      "area": "Accounts",
+      "name": "Register with a wrong phone number",
+      "expected": "error under the phone box",
+      "actual": "phone error shown",
+      "status": "PASS"
+    },
+    {
+      "id": "T13",
+      "area": "Accounts",
+      "name": "Register with two different passwords",
+      "expected": "'The two passwords are different.'",
+      "actual": "password error shown",
+      "status": "PASS"
+    },
+    {
+      "id": "T14",
+      "area": "Accounts",
+      "name": "Register a new customer",
+      "expected": "redirect, and a CUSTOMER row in the users table",
+      "actual": "HTTP 302 -> /rooms, DB row [['Test Guest', 'CUSTOMER']]",
+      "status": "PASS"
+    },
+    {
+      "id": "T15",
+      "area": "Accounts",
+      "name": "Register the same email twice",
+      "expected": "'There is already an account with this email'",
+      "actual": "duplicate refused",
+      "status": "PASS"
+    },
+    {
+      "id": "T16",
+      "area": "Security",
+      "name": "The password is not stored as typed",
+      "expected": "a salt:hash value, never 'testpass1'",
+      "actual": "stored as salt:hash (69 chars)",
+      "status": "PASS"
+    },
+    {
+      "id": "T17",
+      "area": "Accounts",
+      "name": "Log in with a wrong password",
+      "expected": "'That email and password don't match an account.'",
+      "actual": "refused with message",
+      "status": "PASS"
+    },
+    {
+      "id": "T18",
+      "area": "Accounts",
+      "name": "Log in as a customer",
+      "expected": "redirect to the home page",
+      "actual": "HTTP 302 -> /",
+      "status": "PASS"
+    },
+    {
+      "id": "T19",
+      "area": "Security",
+      "name": "A private page without logging in",
+      "expected": "redirect to /login?next=/my-bookings",
+      "actual": "HTTP 302 -> /login?next=%2Fmy-bookings",
+      "status": "PASS"
+    },
+    {
+      "id": "T20",
+      "area": "Accounts",
+      "name": "After logging in, the guest goes back to the page they wanted",
+      "expected": "redirect to /my-bookings",
+      "actual": "redirect -> /my-bookings",
+      "status": "PASS"
+    },
+    {
+      "id": "T21",
+      "area": "Security",
+      "name": "Login refuses to redirect to another website",
+      "expected": "stays on the site",
+      "actual": "redirect -> /hotel/",
+      "status": "PASS"
+    },
+    {
+      "id": "T22",
+      "area": "Security",
+      "name": "A customer opens the front desk",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403",
+      "status": "PASS"
+    },
+    {
+      "id": "T23",
+      "area": "Security",
+      "name": "A customer opens someone else's booking",
+      "expected": "HTTP 404 (not shown)",
+      "actual": "HTTP 404",
+      "status": "PASS"
+    },
+    {
+      "id": "T24",
+      "area": "Booking",
+      "name": "Book room 203 for 3 nights",
+      "expected": "new BOOKED row, total ₹7,875.00 (7,500 + 5% GST)",
+      "actual": "booking 1010; DB ['203', '2027-01-13', '2027-01-16', '2', 'BOOKED', '7875.00']",
+      "status": "PASS"
+    },
+    {
+      "id": "T25",
+      "area": "Booking",
+      "name": "Book the same room for overlapping nights",
+      "expected": "refused, no new row",
+      "actual": "'Room 203 is already booked on some of those nights. Pick another room or other dates.', rows 10 -> 10",
+      "status": "PASS"
+    },
+    {
+      "id": "T26",
+      "area": "Booking",
+      "name": "Arrive on the day the last guest leaves",
+      "expected": "allowed (stays touch but don't overlap)",
+      "actual": "-> /booking?id=1011",
+      "status": "PASS"
+    },
+    {
+      "id": "T27",
+      "area": "Booking",
+      "name": "More guests than the room sleeps",
+      "expected": "'Room 101 is for 1 guest at most.'",
+      "actual": "'Room 101 is for 1 guest at most.'",
+      "status": "PASS"
+    },
+    {
+      "id": "T28",
+      "area": "Booking",
+      "name": "8 people book the same room at the same moment (threads)",
+      "expected": "exactly 1 booking saved, 7 refused",
+      "actual": "1 booked, 7 refused; DB rows 0 -> 1",
+      "status": "PASS"
+    },
+    {
+      "id": "T29",
+      "area": "Booking",
+      "name": "The new booking appears in My bookings",
+      "expected": "listed with its status",
+      "actual": "HTTP 200, booking 1010 listed",
+      "status": "PASS"
+    },
+    {
+      "id": "T30",
+      "area": "Booking",
+      "name": "Change the dates of a booking",
+      "expected": "DB has the new dates and total ₹5,250.00",
+      "actual": "DB ['2027-01-23', '2027-01-25', '5250.00']",
+      "status": "PASS"
+    },
+    {
+      "id": "T31",
+      "area": "Booking",
+      "name": "Change the dates onto nights that are taken",
+      "expected": "refused, dates unchanged",
+      "actual": "'Room 203 is already booked on some of those nights. Pick other dates.', check-in still 2027-01-23",
+      "status": "PASS"
+    },
+    {
+      "id": "T32",
+      "area": "Booking",
+      "name": "Cancel a booking",
+      "expected": "status CANCELLED and cancelled_at set",
+      "actual": "'Booking 1010 is cancelled. You won't be charged for it.', DB ['CANCELLED', '1']",
+      "status": "PASS"
+    },
+    {
+      "id": "T33",
+      "area": "Booking",
+      "name": "Cancel the same booking again",
+      "expected": "'Booking ... is already cancelled.'",
+      "actual": "'Booking 1010 is already cancelled.'",
+      "status": "PASS"
+    },
+    {
+      "id": "T34",
+      "area": "Booking",
+      "name": "A cancelled booking frees the room",
+      "expected": "room 203 shows as free for those dates",
+      "actual": "room 203 free",
+      "status": "PASS"
+    },
+    {
+      "id": "T35",
+      "area": "Booking",
+      "name": "Cancel on the day of check-in",
+      "expected": "refused: only until the day before",
+      "actual": "'Bookings can be cancelled until the day before check-in.'",
+      "status": "PASS"
+    },
+    {
+      "id": "T36",
+      "area": "Front desk",
+      "name": "Log in as the front desk",
+      "expected": "dashboard with the room board",
+      "actual": "redirect -> /admin, dashboard HTTP 200",
+      "status": "PASS"
+    },
+    {
+      "id": "T37",
+      "area": "Front desk",
+      "name": "Check in a guest arriving today (1005)",
+      "expected": "CHECKED_IN with a time",
+      "actual": "'Arshpreet Kaur is checked in to room 102.', DB ['CHECKED_IN', '1']",
+      "status": "PASS"
+    },
+    {
+      "id": "T38",
+      "area": "Front desk",
+      "name": "Check in a booking that starts in 10 days",
+      "expected": "refused with the start date",
+      "actual": "'Booking 1007 starts on Thu, 24 Dec 2026. The guest can check in from that day.'",
+      "status": "PASS"
+    },
+    {
+      "id": "T39",
+      "area": "Front desk",
+      "name": "Check out a guest leaving today (1004)",
+      "expected": "CHECKED_OUT, bill ₹5,250.00 shown",
+      "actual": "'Riya Sharma is checked out of room 201. Bill paid: ₹5,250.00.', DB ['CHECKED_OUT', '1']",
+      "status": "PASS"
+    },
+    {
+      "id": "T40",
+      "area": "Front desk",
+      "name": "Check out the same guest again",
+      "expected": "refused",
+      "actual": "'Riya Sharma has already checked out.'",
+      "status": "PASS"
+    },
+    {
+      "id": "T41",
+      "area": "Front desk",
+      "name": "Search bookings for 'riya'",
+      "expected": "only Riya Sharma's bookings",
+      "actual": "guests found: ['Riya Sharma']",
+      "status": "PASS"
+    },
+    {
+      "id": "T42",
+      "area": "Front desk",
+      "name": "Filter bookings by status (Cancelled)",
+      "expected": "only cancelled bookings",
+      "actual": "statuses shown: ['cancelled']",
+      "status": "PASS"
+    },
+    {
+      "id": "T43",
+      "area": "Security",
+      "name": "SQL injection in the search box",
+      "expected": "no rows and no error (PreparedStatement)",
+      "actual": "HTTP 200, 0 rows",
+      "status": "PASS"
+    },
+    {
+      "id": "T44",
+      "area": "Security",
+      "name": "HTML typed into the search box",
+      "expected": "shown as text, not run",
+      "actual": "escaped",
+      "status": "PASS"
+    },
+    {
+      "id": "T45",
+      "area": "Front desk",
+      "name": "Add room 205",
+      "expected": "new row in rooms (INSERT)",
+      "actual": "-> /admin/rooms, DB [['DOUBLE', '2600.00']]",
+      "status": "PASS"
+    },
+    {
+      "id": "T46",
+      "area": "Front desk",
+      "name": "Add room 205 again",
+      "expected": "'Room 205 already exists.'",
+      "actual": "duplicate refused",
+      "status": "PASS"
+    },
+    {
+      "id": "T47",
+      "area": "Front desk",
+      "name": "Add a room with a price of ₹50",
+      "expected": "price error, no row saved",
+      "actual": "price error shown, nothing saved",
+      "status": "PASS"
+    },
+    {
+      "id": "T48",
+      "area": "Front desk",
+      "name": "Change room 205's price",
+      "expected": "UPDATE saved; old bookings keep their price",
+      "actual": "room 205 now 2800.00; old booking 1001 still 2500.00",
+      "status": "PASS"
+    },
+    {
+      "id": "T49",
+      "area": "Front desk",
+      "name": "Delete a room that has bookings (301)",
+      "expected": "refused",
+      "actual": "'Room 301 has 1 booking(s) in its history, so it can't be deleted. Edit it instead.', room still there: True",
+      "status": "PASS"
+    },
+    {
+      "id": "T50",
+      "area": "Front desk",
+      "name": "Delete room 205 (never booked)",
+      "expected": "row removed (DELETE)",
+      "actual": "'Room 205 is deleted.', row gone: True",
+      "status": "PASS"
+    },
+    {
+      "id": "T51",
+      "area": "Accounts",
+      "name": "Log out",
+      "expected": "private pages ask for a login again",
+      "actual": "/my-bookings -> HTTP 302",
+      "status": "PASS"
+    }
+  ]
+}

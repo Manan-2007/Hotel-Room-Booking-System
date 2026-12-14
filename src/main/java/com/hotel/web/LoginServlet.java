@@ -40,7 +40,7 @@ public class LoginServlet extends BaseServlet {
                 return;
             }
             logIn(req, user);
-            flash(req, "Welcome back, " + user.getFirstName() + ".");
+            flash(req, user.isAdmin() ? "Welcome back. Here is today at Sagewood." : "Welcome back, " + user.getFirstName() + ".");
             String next = safeNext(req.getParameter("next"));
             redirect(req, resp, next != null ? next : (user.isAdmin() ? "/admin" : "/"));
         } catch (SQLException e) {

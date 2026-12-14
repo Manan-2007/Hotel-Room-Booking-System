@@ -1,0 +1,8 @@
+# Copy this file to db.properties (same folder) and fill in your MySQL details.
+# db.properties is listed in .gitignore, so your password never goes into git.
+#
+# database/03_create_app_user.sql makes the hotel_app user; use the same password here.
+# You can also use your own MySQL user (e.g. root) instead.
+db.url=jdbc:mysql://localhost:3306/hotel_booking
+db.user=hotel_app
+db.password=PUT_YOUR_PASSWORD_HERE

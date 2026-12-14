@@ -14,6 +14,7 @@ public class Booking {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE, d MMM yyyy");
     private static final DateTimeFormatter DAY_TIME = DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a");
+    private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("EEE, d MMM");
 
     private int id;
     private final User guest;
@@ -98,6 +99,11 @@ public class Booking {
         return status == BookingStatus.BOOKED && checkIn.isAfter(LocalDate.now());
     }
 
+    /** Changing the dates or the number of guests follows the same rule as cancelling. */
+    public boolean canChange() {
+        return canCancel();
+    }
+
     /** The front desk can check a guest in from the check-in date until the last night. */
     public boolean canCheckIn() {
         LocalDate today = LocalDate.now();
@@ -128,6 +134,8 @@ public class Booking {
 
     public String getCheckInText() { return checkIn.format(DAY); }
     public String getCheckOutText() { return checkOut.format(DAY); }
+    public String getCheckInShort() { return checkIn.format(SHORT); }
+    public String getCheckOutShort() { return checkOut.format(SHORT); }
     public String getBookedAtText() { return format(bookedAt); }
     public String getCheckedInAtText() { return format(checkedInAt); }
     public String getCheckedOutAtText() { return format(checkedOutAt); }

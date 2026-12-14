@@ -1,49 +1,32 @@
-<%--
-  Top of every page: <head>, the menu bar and the one-time messages.
-  Each page sets pageTitle and nav first, then includes this file.
---%>
-<c:set var="ctx" value="${pageContext.request.contextPath}" />
-<c:set var="me" value="${sessionScope.user}" />
-<fmt:setLocale value="en_IN" />
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${pageTitle} | Hotel Room Booking</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Instrument+Sans:wght@400;500;600&display=swap">
-    <%-- ?v=2 makes browsers fetch the new file after the CSS changes; raise it when you edit style.css --%>
-    <link rel="stylesheet" href="${ctx}/css/style.css?v=2">
-    <link rel="icon" href="${ctx}/favicon.svg" type="image/svg+xml">
-</head>
+<%-- Top of every guest page: <head>, the menu bar and the one-time messages. --%>
+<%@ include file="head.jspf" %>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site-header">
     <div class="wrap header-inner">
-        <a class="brand" href="${ctx}/">
-            <span class="brand-mark" aria-hidden="true"></span>
-            <span class="brand-name">Hotel Room Booking</span>
+        <a class="brand" href="${ctx}/" aria-label="Sagewood home">
+            <%@ include file="logo.jspf" %>
+            <span><span class="brand-name">Sagewood</span><span class="brand-sub">Hill retreat, 10 rooms</span></span>
         </a>
         <nav class="nav" aria-label="Main">
             <a href="${ctx}/rooms" ${nav == 'rooms' ? 'aria-current="page"' : ''}>Rooms</a>
+            <a class="hide-sm" href="${ctx}/#house">The house</a>
             <c:if test="${not empty me and not me.admin}">
                 <a href="${ctx}/my-bookings" ${nav == 'mine' ? 'aria-current="page"' : ''}>My bookings</a>
             </c:if>
             <c:if test="${me.admin}">
-                <a href="${ctx}/admin" ${nav == 'admin' ? 'aria-current="page"' : ''}>Front desk</a>
+                <a href="${ctx}/admin">Front desk</a>
             </c:if>
             <c:choose>
                 <c:when test="${empty me}">
                     <a href="${ctx}/login" ${nav == 'login' ? 'aria-current="page"' : ''}>Log in</a>
-                    <a class="btn btn-brass btn-small" href="${ctx}/register">Create account</a>
+                    <a class="btn btn-primary btn-sm" href="${ctx}/rooms">Book a room</a>
                 </c:when>
                 <c:otherwise>
-                    <span class="who">Hi, <c:out value="${me.firstName}" /></span>
+                    <span class="nav-user"><span class="avatar" aria-hidden="true">${fn:substring(me.name, 0, 1)}</span><span><c:out value="${me.firstName}" /></span></span>
                     <form class="inline" method="post" action="${ctx}/logout">
-                        <button class="link-button" type="submit">Log out</button>
+                        <button class="link-btn" type="submit">Log out</button>
                     </form>
                 </c:otherwise>
             </c:choose>
@@ -52,15 +35,4 @@
 </header>
 
 <main id="main">
-<c:if test="${not empty sessionScope.flashSuccess or not empty sessionScope.flashError}">
-    <div class="wrap flash-area">
-        <c:if test="${not empty sessionScope.flashSuccess}">
-            <p class="flash flash-ok" role="status"><c:out value="${sessionScope.flashSuccess}" /></p>
-            <c:remove var="flashSuccess" scope="session" />
-        </c:if>
-        <c:if test="${not empty sessionScope.flashError}">
-            <p class="flash flash-error" role="alert"><c:out value="${sessionScope.flashError}" /></p>
-            <c:remove var="flashError" scope="session" />
-        </c:if>
-    </div>
-</c:if>
+<div class="wrap"><%@ include file="notices.jspf" %></div>

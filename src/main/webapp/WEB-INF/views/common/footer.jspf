@@ -1,10 +1,36 @@
-<%-- Bottom of every page. --%>
+<%-- Bottom of every guest page. --%>
 </main>
 
 <footer class="site-footer">
     <div class="wrap footer-inner">
-        <p>Check-in from 12:00 noon. Check-out by 11:00 am. You pay at the front desk when you check out.</p>
-        <p>GST: 5% on rooms up to ₹7,500 a night, 18% above that.</p>
+        <div>
+            <a class="brand" href="${ctx}/">
+                <%@ include file="logo.jspf" %>
+                <span><span class="brand-name">Sagewood</span><span class="brand-sub">Hill retreat, 10 rooms</span></span>
+            </a>
+            <p style="margin-top:16px;max-width:36ch">Ten quiet rooms on a pine-covered hillside, with breakfast on the terrace and the valley below.</p>
+        </div>
+        <div>
+            <h4>Your stay</h4>
+            <ul>
+                <li class="footer-line"><svg class="i"><use href="${ico}#clock"/></svg>Check-in from 12:00 noon</li>
+                <li class="footer-line"><svg class="i"><use href="${ico}#clock"/></svg>Check-out by 11:00 am</li>
+                <li class="footer-line"><svg class="i"><use href="${ico}#rupee"/></svg>Pay at the front desk when you leave</li>
+                <li class="footer-line"><svg class="i"><use href="${ico}#calendar"/></svg>Free to cancel until the day before</li>
+            </ul>
+        </div>
+        <div>
+            <h4>Find your way</h4>
+            <ul>
+                <li><a href="${ctx}/rooms">See every room</a></li>
+                <li><a href="${ctx}/${empty me ? 'login' : (me.admin ? 'admin' : 'my-bookings')}">${empty me ? 'Log in' : (me.admin ? 'Front desk' : 'My bookings')}</a></li>
+                <li class="footer-line"><svg class="i"><use href="${ico}#mail"/></svg>stay@sagewood.test</li>
+            </ul>
+        </div>
+    </div>
+    <div class="wrap footer-bottom">
+        <span>GST: 5% on rooms up to ₹7,500 a night, 18% above that.</span>
+        <span>&copy; 2026 Sagewood Hill Retreat</span>
     </div>
 </footer>
 </body>

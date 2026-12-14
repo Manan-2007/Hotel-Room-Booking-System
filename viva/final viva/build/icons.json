@@ -1,0 +1,842 @@
+{
+ "base": "",
+ "jobs": [
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-calendar.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-calendar"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-rupee.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-rupee"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-search.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-search"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-list.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-list"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-bed.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-bed"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-users.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-users"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-key.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-key"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-door.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-door"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-grid.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-grid"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-check.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-check"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-alert.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-alert"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-x.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-x"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-leaf.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-leaf"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-globe.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-globe"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-edit.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-edit"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-trash.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-trash"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-clock.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-clock"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-mountain.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-mountain"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-sofa.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-sofa"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-wifi.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-wifi"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-print.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-print"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-info.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-info"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-login.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-login"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-pin.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-pin"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-arrow.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-arrow"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-plus.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-plus"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-logout.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-logout"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-size.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-size"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-desk.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-desk"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-cup.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-cup"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/dark-bath.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#dark-bath"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-calendar.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-calendar"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-rupee.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-rupee"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-search.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-search"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-list.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-list"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-bed.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-bed"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-users.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-users"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-key.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-key"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-door.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-door"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-grid.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-grid"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-check.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-check"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-alert.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-alert"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-x.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-x"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-leaf.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-leaf"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-globe.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-globe"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-edit.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-edit"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-trash.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-trash"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-clock.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-clock"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-mountain.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-mountain"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-sofa.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-sofa"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-wifi.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-wifi"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-print.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-print"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-info.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-info"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-login.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-login"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-pin.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-pin"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-arrow.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-arrow"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-plus.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-plus"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-logout.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-logout"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-size.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-size"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-desk.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-desk"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-cup.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-cup"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/light-bath.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#light-bath"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-calendar.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-calendar"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-rupee.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-rupee"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-search.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-search"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-list.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-list"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-bed.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-bed"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-users.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-users"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-key.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-key"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-door.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-door"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-grid.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-grid"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-check.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-check"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-alert.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-alert"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-x.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-x"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-leaf.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-leaf"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-globe.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-globe"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-edit.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-edit"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-trash.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-trash"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-clock.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-clock"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-mountain.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-mountain"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-sofa.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-sofa"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-wifi.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-wifi"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-print.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-print"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-info.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-info"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-login.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-login"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-pin.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-pin"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-arrow.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-arrow"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-plus.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-plus"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-logout.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-logout"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-size.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-size"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-desk.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-desk"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-cup.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-cup"
+  },
+  {
+   "type": "png",
+   "file": "icons.html",
+   "out": "icons/sand-bath.png",
+   "width": 800,
+   "height": 1600,
+   "scale": 3,
+   "selector": "#sand-bath"
+  }
+ ]
+}

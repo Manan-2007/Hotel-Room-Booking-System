@@ -1,0 +1,27 @@
+<%-- One booking as a card, like the order cards in the reference dashboard. Needs: b = the Booking. --%>
+<article class="card bcard">
+    <div class="bcard-head">
+        <span class="tile ${b.status == 'CANCELLED' ? 'tile-sand' : ''}">${b.room.number}</span>
+        <div class="who">
+            <h3>${b.room.type.label} room</h3>
+            <p>Booking #${b.id}</p>
+        </div>
+        <span class="status status-${b.statusLabel == 'No-show' ? 'noshow' : b.statusCss}">${b.statusLabel}</span>
+    </div>
+    <div class="bcard-dates">
+        <div><small>Check-in</small><b>${b.checkInShort}</b></div>
+        <svg class="i"><use href="${ico}#arrow"/></svg>
+        <div><small>Check-out</small><b>${b.checkOutShort}</b></div>
+    </div>
+    <div class="bcard-rows">
+        <div><span>${b.nights} ${b.nights == 1 ? 'night' : 'nights'}, ${b.guests} ${b.guests == 1 ? 'guest' : 'guests'}</span><span></span></div>
+        <div><span>${b.status == 'CHECKED_OUT' ? 'Paid' : (b.status == 'CANCELLED' ? 'Not charged' : 'Total with GST')}</span>
+            <b>₹<fmt:formatNumber value="${b.total}" pattern="#,##0.00" /></b></div>
+    </div>
+    <div class="bcard-foot">
+        <a class="btn btn-secondary btn-sm" href="${ctx}/booking?id=${b.id}">See details</a>
+        <c:if test="${b.canChange()}">
+            <a class="btn btn-soft btn-sm" href="${ctx}/booking/edit?id=${b.id}">Change dates</a>
+        </c:if>
+    </div>
+</article>

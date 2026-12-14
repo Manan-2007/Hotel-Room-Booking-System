@@ -21,7 +21,7 @@ import java.nio.charset.StandardCharsets;
  *
  * Filter is an interface: we implement its doFilter() method, and Tomcat calls it.
  */
-@WebFilter(urlPatterns = {"/book", "/booking", "/my-bookings", "/cancel", "/admin", "/admin/*"})
+@WebFilter(urlPatterns = {"/book", "/booking", "/booking/*", "/my-bookings", "/cancel", "/admin", "/admin/*"})
 public class AuthFilter implements Filter {
 
     @Override

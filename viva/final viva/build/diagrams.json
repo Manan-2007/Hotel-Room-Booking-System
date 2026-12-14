@@ -1,0 +1,68 @@
+{
+ "base": "",
+ "jobs": [
+  {
+   "type": "png",
+   "file": "diagrams.html",
+   "out": "../diagrams/01-architecture.png",
+   "width": 1800,
+   "height": 1200,
+   "scale": 2,
+   "selector": "#architecture"
+  },
+  {
+   "type": "png",
+   "file": "diagrams.html",
+   "out": "../diagrams/02-er.png",
+   "width": 1800,
+   "height": 1200,
+   "scale": 2,
+   "selector": "#er"
+  },
+  {
+   "type": "png",
+   "file": "diagrams.html",
+   "out": "../diagrams/03-uml.png",
+   "width": 1800,
+   "height": 1200,
+   "scale": 2,
+   "selector": "#uml"
+  },
+  {
+   "type": "png",
+   "file": "diagrams.html",
+   "out": "../diagrams/04-sequence.png",
+   "width": 1800,
+   "height": 1200,
+   "scale": 2,
+   "selector": "#sequence"
+  },
+  {
+   "type": "png",
+   "file": "diagrams.html",
+   "out": "../diagrams/05-states.png",
+   "width": 1800,
+   "height": 1200,
+   "scale": 2,
+   "selector": "#states"
+  },
+  {
+   "type": "png",
+   "file": "diagrams.html",
+   "out": "../diagrams/06-usecases.png",
+   "width": 1800,
+   "height": 1200,
+   "scale": 2,
+   "selector": "#usecases"
+  },
+  {
+   "type": "png",
+   "file": "diagrams.html",
+   "out": "../diagrams/07-jdbc.png",
+   "width": 1800,
+   "height": 1200,
+   "scale": 2,
+   "selector": "#jdbc"
+  }
+ ]
+}

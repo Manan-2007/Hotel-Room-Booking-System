@@ -33,7 +33,10 @@ public class FrontDeskServlet extends BaseServlet {
         } catch (SQLException e) {
             throw new ServletException(e);
         }
-        // the buttons are on the front desk page and on the booking page; go back to the one used
-        redirect(req, resp, "booking".equals(req.getParameter("back")) ? "/booking?id=" + id : "/admin");
+        // the buttons are on the dashboard, the bookings list and the booking page; go back to the one used
+        String back = req.getParameter("back");
+        if ("booking".equals(back)) redirect(req, resp, "/booking?id=" + id);
+        else if ("bookings".equals(back)) redirect(req, resp, "/admin/bookings");
+        else redirect(req, resp, "/admin");
     }
 }

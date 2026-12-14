@@ -1,0 +1,23 @@
+{
+ "base": "",
+ "jobs": [
+  {
+   "type": "pdf",
+   "file": "notes.html",
+   "out": "../Sagewood_Viva_Notes.pdf",
+   "waitMs": 1500
+  },
+  {
+   "type": "pdf",
+   "file": "demo.html",
+   "out": "../Sagewood_Live_Demo_Guide.pdf",
+   "waitMs": 1000
+  },
+  {
+   "type": "pdf",
+   "file": "tests.html",
+   "out": "../Sagewood_Test_Report.pdf",
+   "waitMs": 1000
+  }
+ ]
+}

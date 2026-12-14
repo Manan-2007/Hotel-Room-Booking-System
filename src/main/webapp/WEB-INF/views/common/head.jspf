@@ -1,0 +1,23 @@
+<%--
+  The <head> shared by every page, and a few variables every page uses:
+    ctx = the site's address prefix (/hotel), me = the logged-in user (or empty),
+    ico = the icon sheet. Each page sets pageTitle before including this.
+--%>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
+<c:set var="me" value="${sessionScope.user}" />
+<c:set var="ico" value="${ctx}/images/icons.svg" />
+<fmt:setLocale value="en_IN" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${pageTitle} | Sagewood</title>
+    <meta name="description" content="Sagewood is a ten-room hill retreat. See which rooms are free, check the full price with GST and book online.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500;600&display=swap">
+    <%-- ?v= makes browsers fetch the new file after style.css changes; raise it when you edit the CSS --%>
+    <link rel="stylesheet" href="${ctx}/css/style.css?v=3">
+    <link rel="icon" href="${ctx}/favicon.svg" type="image/svg+xml">
+</head>

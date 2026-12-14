@@ -1,0 +1,35 @@
+<%--
+  Top of every front desk page: the sidebar (like the reference dashboards) and the page title.
+  Each page sets pageTitle, adminNav ("dashboard" / "bookings" / "rooms") and pageIntro first.
+--%>
+<%@ include file="head.jspf" %>
+<body class="admin">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+    <aside class="side">
+        <a class="brand" href="${ctx}/admin" aria-label="Sagewood front desk">
+            <%@ include file="logo.jspf" %>
+            <span><span class="brand-name">Sagewood</span><span class="brand-sub">Front desk</span></span>
+        </a>
+        <nav class="side-nav" aria-label="Front desk">
+            <span class="side-label">Manage</span>
+            <a href="${ctx}/admin" ${adminNav == 'dashboard' ? 'aria-current="page"' : ''}><svg class="i"><use href="${ico}#grid"/></svg>Dashboard</a>
+            <a href="${ctx}/admin/bookings" ${adminNav == 'bookings' ? 'aria-current="page"' : ''}><svg class="i"><use href="${ico}#list"/></svg>Bookings</a>
+            <a href="${ctx}/admin/rooms" ${adminNav == 'rooms' ? 'aria-current="page"' : ''}><svg class="i"><use href="${ico}#door"/></svg>Rooms</a>
+            <span class="side-label">Guests see</span>
+            <a href="${ctx}/"><svg class="i"><use href="${ico}#globe"/></svg>Website</a>
+        </nav>
+        <div class="side-foot">
+            <div class="side-user">
+                <span class="avatar" aria-hidden="true">${fn:substring(me.name, 0, 1)}</span>
+                <div><b><c:out value="${me.name}" /></b><span>Front desk</span></div>
+            </div>
+            <form method="post" action="${ctx}/logout">
+                <button class="link-btn" type="submit"><svg class="i"><use href="${ico}#logout"/></svg>Log out</button>
+            </form>
+        </div>
+    </aside>
+
+    <main id="main" class="main">
+        <div class="admin-wrap">
+            <%@ include file="notices.jspf" %>

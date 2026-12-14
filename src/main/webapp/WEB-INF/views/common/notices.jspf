@@ -1,0 +1,22 @@
+<%--
+  One-time messages after an action ("Room 302 is booked..."). A servlet puts them in the
+  session before a redirect; we show them once and remove them.
+--%>
+<c:if test="${not empty sessionScope.flashSuccess or not empty sessionScope.flashError}">
+    <div class="notices">
+        <c:if test="${not empty sessionScope.flashSuccess}">
+            <div class="notice" role="status">
+                <span class="notice-icon"><svg class="i"><use href="${ico}#check"/></svg></span>
+                <div><strong>Done</strong><span><c:out value="${sessionScope.flashSuccess}" /></span></div>
+            </div>
+            <c:remove var="flashSuccess" scope="session" />
+        </c:if>
+        <c:if test="${not empty sessionScope.flashError}">
+            <div class="notice notice-error" role="alert">
+                <span class="notice-icon"><svg class="i"><use href="${ico}#alert"/></svg></span>
+                <div><strong>That didn't work</strong><span><c:out value="${sessionScope.flashError}" /></span></div>
+            </div>
+            <c:remove var="flashError" scope="session" />
+        </c:if>
+    </div>
+</c:if>

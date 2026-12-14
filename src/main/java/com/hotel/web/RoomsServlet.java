@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
@@ -33,6 +34,9 @@ public class RoomsServlet extends BaseServlet {
 
         req.setAttribute("checkIn", in);
         req.setAttribute("checkOut", out);
+        DateTimeFormatter shortDate = DateTimeFormatter.ofPattern("EEE, d MMM");
+        req.setAttribute("checkInText", in.format(shortDate));
+        req.setAttribute("checkOutText", out.format(shortDate));
         req.setAttribute("type", type == null ? "" : type.name());
         req.setAttribute("types", RoomType.values());
         req.setAttribute("today", today);

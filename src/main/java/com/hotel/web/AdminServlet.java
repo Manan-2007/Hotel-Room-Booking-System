@@ -16,14 +16,13 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
- * The front desk page (admins only, see AuthFilter): guests to check in today, guests staying now,
- * tonight's key rack, the revenue report and every booking with a status filter.
+ * The front desk dashboard (admins only, see AuthFilter): tonight's room board, guests to check in,
+ * guests staying now, the revenue report and the latest bookings.
  */
 @WebServlet("/admin")
 public class AdminServlet extends BaseServlet {
@@ -46,35 +45,34 @@ public class AdminServlet extends BaseServlet {
                     .sorted(Comparator.comparing(Booking::getCheckOut))
                     .toList();
 
-            // tonight's key rack: every room starts "free", then bookings mark it reserved or occupied
-            Map<Integer, String> roomState = new HashMap<>();
+            // tonight's room board: every room starts "free", then bookings mark it.
+            // LinkedHashMap keeps the rooms in number order for the grid.
+            Map<Integer, String> roomState = new LinkedHashMap<>();
             for (Room r : rooms) roomState.put(r.getNumber(), "free");
             for (Booking b : all) {
                 if (b.getStatus() == BookingStatus.BOOKED && b.overlaps(today, today.plusDays(1)))
-                    roomState.put(b.getRoom().getNumber(), "reserved");
+                    roomState.put(b.getRoom().getNumber(), "arriving");
             }
-            for (Booking b : inHouse) roomState.put(b.getRoom().getNumber(), "occupied");
+            for (Booking b : inHouse)
+                roomState.put(b.getRoom().getNumber(), b.isDueOut() ? "leaving" : "occupied");
 
-            // the status filter above the bookings table: ?status=CHECKED_IN
-            String status = req.getParameter("status");
-            List<Booking> shown = all;
-            if (status != null && !status.isEmpty())
-                shown = all.stream().filter(b -> b.getStatus().name().equals(status)).toList();
+            long busy = roomState.values().stream().filter(s -> !s.equals("free")).count();
 
-            // BOOKED -> 2, CANCELLED -> 1... the numbers on the filter tabs
-            Map<String, Long> counts = all.stream()
-                    .collect(Collectors.groupingBy(b -> b.getStatus().name(), Collectors.counting()));
+            List<Booking> latest = all.stream()
+                    .sorted(Comparator.comparing(Booking::getBookedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                    .limit(6)
+                    .toList();
 
-            req.setAttribute("arrivals", arrivals);
-            req.setAttribute("inHouse", inHouse);
-            req.setAttribute("dueOut", inHouse.stream().filter(b -> !b.getCheckOut().isAfter(today)).count());
+            req.setAttribute("rooms", rooms);
             req.setAttribute("floors", byFloor(rooms));
             req.setAttribute("roomState", roomState);
+            req.setAttribute("busyTonight", busy);
+            req.setAttribute("occupancy", rooms.isEmpty() ? 0 : Math.round(busy * 100.0 / rooms.size()));
+            req.setAttribute("arrivals", arrivals);
+            req.setAttribute("inHouse", inHouse);
+            req.setAttribute("dueOut", inHouse.stream().filter(Booking::isDueOut).count());
             req.setAttribute("report", new Report(rooms, all));
-            req.setAttribute("bookings", shown);
-            req.setAttribute("status", status == null ? "" : status);
-            req.setAttribute("counts", counts);
-            req.setAttribute("statuses", BookingStatus.values());
+            req.setAttribute("latest", latest);
             req.setAttribute("todayText", today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")));
             show(req, resp, "admin");
         } catch (SQLException e) {

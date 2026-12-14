@@ -1,0 +1,18 @@
+{ "base": "http://localhost:8081/hotel", "jobs": [
+ {"type":"shot","path":"/","out":"../screenshots/01-home.png"},
+ {"type":"shot","path":"/","out":"../screenshots/02-home-rooms.png","scrollTo":".type-grid","offset":150},
+ {"type":"shot","path":"/rooms?checkIn=2026-12-17&checkOut=2026-12-19","out":"../screenshots/03-rooms.png","scrollTo":".results-bar","offset":110},
+ {"type":"shot","path":"/room?no=401&checkIn=2027-01-03&checkOut=2027-01-05","out":"../screenshots/04-room.png","login":{"email":"atharv@example.com","password":"Guest@123"}},
+ {"type":"shot","path":"/booking?id=1007","out":"../screenshots/05-booking.png","login":{"email":"atharv@example.com","password":"Guest@123"}},
+ {"type":"shot","path":"/my-bookings","out":"../screenshots/06-my-bookings.png","login":{"email":"arshpreet@example.com","password":"Guest@123"}},
+ {"type":"shot","path":"/booking/edit?id=1007","out":"../screenshots/07-change-dates.png","login":{"email":"atharv@example.com","password":"Guest@123"}},
+ {"type":"shot","path":"/login","out":"../screenshots/08-login.png"},
+ {"type":"shot","path":"/rooms?checkIn=2026-12-19&checkOut=2026-12-17","out":"../screenshots/09-date-error.png"},
+ {"type":"shot","path":"/admin","out":"../screenshots/10-admin-dashboard.png","login":{"email":"frontdesk@sagewood.test","password":"Sagewood@123"}},
+ {"type":"shot","path":"/admin/bookings","out":"../screenshots/11-admin-bookings.png","login":{"email":"frontdesk@sagewood.test","password":"Sagewood@123"}},
+ {"type":"shot","path":"/admin/rooms","out":"../screenshots/12-admin-rooms.png","login":{"email":"frontdesk@sagewood.test","password":"Sagewood@123"}},
+ {"type":"shot","path":"/admin/rooms/edit?no=301","out":"../screenshots/13-admin-room-form.png","login":{"email":"frontdesk@sagewood.test","password":"Sagewood@123"}},
+ {"type":"shot","path":"/","out":"../screenshots/14-mobile-home.png","width":390,"height":844,"scale":3,"mobile":true},
+ {"type":"shot","path":"/room?no=302&checkIn=2027-01-03&checkOut=2027-01-05","out":"../screenshots/15-mobile-room.png","width":390,"height":844,"scale":3,"mobile":true,"scrollTo":".book-col","offset":20},
+ {"type":"shot","path":"/admin","out":"../screenshots/16-tablet-admin.png","width":820,"height":1180,"scale":2,"mobile":true,"login":{"email":"frontdesk@sagewood.test","password":"Sagewood@123"}}
+]}

@@ -51,7 +51,8 @@ public class Report {
                     .toList();
             double money = kept.stream().mapToDouble(Booking::getTotal).sum();
             long nights = kept.stream().mapToLong(Booking::getNights).sum();
-            byType.add(new TypeRow(type, typeRooms, kept.size(), nights, money));
+            int percent = bookedRevenue == 0 ? 0 : (int) Math.round(money * 100 / bookedRevenue);
+            byType.add(new TypeRow(type, typeRooms, kept.size(), nights, money, percent));
         }
     }
 
@@ -70,13 +71,15 @@ public class Report {
         private final long bookings;
         private final long nights;
         private final double revenue;
+        private final int percent;     // share of all revenue, for the bar on the dashboard
 
-        TypeRow(RoomType type, long rooms, long bookings, long nights, double revenue) {
+        TypeRow(RoomType type, long rooms, long bookings, long nights, double revenue, int percent) {
             this.type = type;
             this.rooms = rooms;
             this.bookings = bookings;
             this.nights = nights;
             this.revenue = revenue;
+            this.percent = percent;
         }
 
         public RoomType getType() { return type; }
@@ -84,5 +87,6 @@ public class Report {
         public long getBookings() { return bookings; }
         public long getNights() { return nights; }
         public double getRevenue() { return revenue; }
+        public int getPercent() { return percent; }
     }
 }
