@@ -24,6 +24,7 @@
             <ul>
                 <li><a href="${ctx}/rooms">See every room</a></li>
                 <li><a href="${ctx}/${empty me ? 'login' : (me.admin ? 'admin' : 'my-bookings')}">${empty me ? 'Log in' : (me.admin ? 'Front desk' : 'My bookings')}</a></li>
+                <li><a href="${ctx}/admin/login">Front desk login (staff)</a></li>
                 <li class="footer-line"><svg class="i"><use href="${ico}#mail"/></svg>stay@sagewood.test</li>
             </ul>
         </div>

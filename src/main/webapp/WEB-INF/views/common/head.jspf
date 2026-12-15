@@ -18,6 +18,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500;600&display=swap">
     <%-- ?v= makes browsers fetch the new file after style.css changes; raise it when you edit the CSS --%>
-    <link rel="stylesheet" href="${ctx}/css/style.css?v=3">
+    <link rel="stylesheet" href="${ctx}/css/style.css?v=4">
     <link rel="icon" href="${ctx}/favicon.svg" type="image/svg+xml">
 </head>

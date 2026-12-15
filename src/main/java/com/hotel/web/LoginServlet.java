@@ -12,22 +12,30 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 
-/** GET shows the login form. POST checks the email and password and starts the session. */
-@WebServlet("/login")
+/**
+ * Two separate logins, one for each interface:
+ *   /login        guests (CUSTOMER accounts) -> the booking website
+ *   /admin/login  the front desk (ADMIN accounts) -> the dashboard with every booking
+ * GET shows the form, POST checks the email and password and starts the session.
+ */
+@WebServlet({"/login", "/admin/login"})
 public class LoginServlet extends BaseServlet {
     private final UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        if (currentUser(req) != null) {
-            redirect(req, resp, "/");
+        User user = currentUser(req);
+        if (user != null) {
+            redirect(req, resp, user.isAdmin() ? "/admin" : "/");
             return;
         }
-        show(req, resp, "login");
+        show(req, resp, isDesk(req) ? "admin-login" : "login");
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        boolean desk = isDesk(req);
+        String view = desk ? "admin-login" : "login";
         String email = Validator.clean(req.getParameter("email")).toLowerCase();
         String password = req.getParameter("password");
 
@@ -36,7 +44,20 @@ public class LoginServlet extends BaseServlet {
             if (user == null || password == null || !PasswordUtil.matches(password, user.getPasswordHash())) {
                 // the same message either way, so nobody can find out which emails have accounts
                 req.setAttribute("error", "That email and password don't match an account.");
-                show(req, resp, "login");
+                show(req, resp, view);
+                return;
+            }
+            // each login is only for its own kind of account
+            if (desk && !user.isAdmin()) {
+                req.setAttribute("error", "This login is for front desk staff. Guests log in on the website.");
+                req.setAttribute("wrongPortal", true);
+                show(req, resp, view);
+                return;
+            }
+            if (!desk && user.isAdmin()) {
+                req.setAttribute("error", "Front desk accounts use the front desk login.");
+                req.setAttribute("wrongPortal", true);
+                show(req, resp, view);
                 return;
             }
             logIn(req, user);
@@ -46,6 +67,11 @@ public class LoginServlet extends BaseServlet {
         } catch (SQLException e) {
             throw new ServletException(e);
         }
+    }
+
+    /** true for /admin/login, the front desk's own login page. */
+    private static boolean isDesk(HttpServletRequest req) {
+        return req.getServletPath().equals("/admin/login");
     }
 
     /** Puts the user in the session. A new session ID is given out at login, so an old one can't be reused. */

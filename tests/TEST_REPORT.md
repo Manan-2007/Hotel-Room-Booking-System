@@ -1,8 +1,8 @@
 # Sagewood: functional test report
 
-Run on 14 Dec 2026, 19:32 against http://localhost:8081/hotel and the hotel_booking MySQL database.
+Run on 15 Dec 2026, 06:59 against http://localhost:8081/hotel and the hotel_booking MySQL database.
 
-**51 of 51 passed.**
+**55 of 55 passed.**
 
 | ID | Area | Test | Expected | Actual | Result |
 |---|---|---|---|---|---|
@@ -29,21 +29,24 @@ Run on 14 Dec 2026, 19:32 against http://localhost:8081/hotel and the hotel_book
 | T21 | Security | Login refuses to redirect to another website | stays on the site | redirect -> /hotel/ | PASS |
 | T22 | Security | A customer opens the front desk | HTTP 403 | HTTP 403 | PASS |
 | T23 | Security | A customer opens someone else's booking | HTTP 404 (not shown) | HTTP 404 | PASS |
-| T24 | Booking | Book room 203 for 3 nights | new BOOKED row, total ₹7,875.00 (7,500 + 5% GST) | booking 1010; DB ['203', '2027-01-13', '2027-01-16', '2', 'BOOKED', '7875.00'] | PASS |
+| T24 | Booking | Book room 203 for 3 nights | new BOOKED row, total ₹7,875.00 (7,500 + 5% GST) | booking 1010; DB ['203', '2027-01-14', '2027-01-17', '2', 'BOOKED', '7875.00'] | PASS |
 | T25 | Booking | Book the same room for overlapping nights | refused, no new row | 'Room 203 is already booked on some of those nights. Pick another room or other dates.', rows 10 -> 10 | PASS |
 | T26 | Booking | Arrive on the day the last guest leaves | allowed (stays touch but don't overlap) | -> /booking?id=1011 | PASS |
 | T27 | Booking | More guests than the room sleeps | 'Room 101 is for 1 guest at most.' | 'Room 101 is for 1 guest at most.' | PASS |
 | T28 | Booking | 8 people book the same room at the same moment (threads) | exactly 1 booking saved, 7 refused | 1 booked, 7 refused; DB rows 0 -> 1 | PASS |
 | T29 | Booking | The new booking appears in My bookings | listed with its status | HTTP 200, booking 1010 listed | PASS |
-| T30 | Booking | Change the dates of a booking | DB has the new dates and total ₹5,250.00 | DB ['2027-01-23', '2027-01-25', '5250.00'] | PASS |
-| T31 | Booking | Change the dates onto nights that are taken | refused, dates unchanged | 'Room 203 is already booked on some of those nights. Pick other dates.', check-in still 2027-01-23 | PASS |
+| T30 | Booking | Change the dates of a booking | DB has the new dates and total ₹5,250.00 | DB ['2027-01-24', '2027-01-26', '5250.00'] | PASS |
+| T31 | Booking | Change the dates onto nights that are taken | refused, dates unchanged | 'Room 203 is already booked on some of those nights. Pick other dates.', check-in still 2027-01-24 | PASS |
 | T32 | Booking | Cancel a booking | status CANCELLED and cancelled_at set | 'Booking 1010 is cancelled. You won't be charged for it.', DB ['CANCELLED', '1'] | PASS |
 | T33 | Booking | Cancel the same booking again | 'Booking ... is already cancelled.' | 'Booking 1010 is already cancelled.' | PASS |
 | T34 | Booking | A cancelled booking frees the room | room 203 shows as free for those dates | room 203 free | PASS |
 | T35 | Booking | Cancel on the day of check-in | refused: only until the day before | 'Bookings can be cancelled until the day before check-in.' | PASS |
-| T36 | Front desk | Log in as the front desk | dashboard with the room board | redirect -> /admin, dashboard HTTP 200 | PASS |
+| T36 | Front desk | Log in on the front desk login page | dashboard with the room board | redirect -> /admin, dashboard HTTP 200 | PASS |
+| T52 | Two interfaces | Front desk page without logging in | sent to the front desk login, not the guest one | HTTP 302 -> /admin/login?next=%2Fadmin%2Fbookings | PASS |
+| T53 | Two interfaces | Front desk account on the guest login | refused with a link to the front desk login | refused, link to front desk login | PASS |
+| T54 | Two interfaces | Guest account on the front desk login | refused: staff only | refused, link to guest login | PASS |
 | T37 | Front desk | Check in a guest arriving today (1005) | CHECKED_IN with a time | 'Arshpreet Kaur is checked in to room 102.', DB ['CHECKED_IN', '1'] | PASS |
-| T38 | Front desk | Check in a booking that starts in 10 days | refused with the start date | 'Booking 1007 starts on Thu, 24 Dec 2026. The guest can check in from that day.' | PASS |
+| T38 | Front desk | Check in a booking that starts in 10 days | refused with the start date | 'Booking 1007 starts on Fri, 25 Dec 2026. The guest can check in from that day.' | PASS |
 | T39 | Front desk | Check out a guest leaving today (1004) | CHECKED_OUT, bill ₹5,250.00 shown | 'Riya Sharma is checked out of room 201. Bill paid: ₹5,250.00.', DB ['CHECKED_OUT', '1'] | PASS |
 | T40 | Front desk | Check out the same guest again | refused | 'Riya Sharma has already checked out.' | PASS |
 | T41 | Front desk | Search bookings for 'riya' | only Riya Sharma's bookings | guests found: ['Riya Sharma'] | PASS |
@@ -57,3 +60,4 @@ Run on 14 Dec 2026, 19:32 against http://localhost:8081/hotel and the hotel_book
 | T49 | Front desk | Delete a room that has bookings (301) | refused | 'Room 301 has 1 booking(s) in its history, so it can't be deleted. Edit it instead.', room still there: True | PASS |
 | T50 | Front desk | Delete room 205 (never booked) | row removed (DELETE) | 'Room 205 is deleted.', row gone: True | PASS |
 | T51 | Accounts | Log out | private pages ask for a login again | /my-bookings -> HTTP 302 | PASS |
+| T55 | Two interfaces | Front desk logs out | back to the front desk login page | -> /admin/login | PASS |

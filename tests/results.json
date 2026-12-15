@@ -1,8 +1,8 @@
 {
-  "run_at": "14 Dec 2026, 19:32",
+  "run_at": "15 Dec 2026, 06:59",
   "base": "http://localhost:8081/hotel",
-  "passed": 51,
-  "total": 51,
+  "passed": 55,
+  "total": 55,
   "cases": [
     {
       "id": "T01",
@@ -193,7 +193,7 @@
       "area": "Booking",
       "name": "Book room 203 for 3 nights",
       "expected": "new BOOKED row, total ₹7,875.00 (7,500 + 5% GST)",
-      "actual": "booking 1010; DB ['203', '2027-01-13', '2027-01-16', '2', 'BOOKED', '7875.00']",
+      "actual": "booking 1010; DB ['203', '2027-01-14', '2027-01-17', '2', 'BOOKED', '7875.00']",
       "status": "PASS"
     },
     {
@@ -241,7 +241,7 @@
       "area": "Booking",
       "name": "Change the dates of a booking",
       "expected": "DB has the new dates and total ₹5,250.00",
-      "actual": "DB ['2027-01-23', '2027-01-25', '5250.00']",
+      "actual": "DB ['2027-01-24', '2027-01-26', '5250.00']",
       "status": "PASS"
     },
     {
@@ -249,7 +249,7 @@
       "area": "Booking",
       "name": "Change the dates onto nights that are taken",
       "expected": "refused, dates unchanged",
-      "actual": "'Room 203 is already booked on some of those nights. Pick other dates.', check-in still 2027-01-23",
+      "actual": "'Room 203 is already booked on some of those nights. Pick other dates.', check-in still 2027-01-24",
       "status": "PASS"
     },
     {
@@ -287,9 +287,33 @@
     {
       "id": "T36",
       "area": "Front desk",
-      "name": "Log in as the front desk",
+      "name": "Log in on the front desk login page",
       "expected": "dashboard with the room board",
       "actual": "redirect -> /admin, dashboard HTTP 200",
+      "status": "PASS"
+    },
+    {
+      "id": "T52",
+      "area": "Two interfaces",
+      "name": "Front desk page without logging in",
+      "expected": "sent to the front desk login, not the guest one",
+      "actual": "HTTP 302 -> /admin/login?next=%2Fadmin%2Fbookings",
+      "status": "PASS"
+    },
+    {
+      "id": "T53",
+      "area": "Two interfaces",
+      "name": "Front desk account on the guest login",
+      "expected": "refused with a link to the front desk login",
+      "actual": "refused, link to front desk login",
+      "status": "PASS"
+    },
+    {
+      "id": "T54",
+      "area": "Two interfaces",
+      "name": "Guest account on the front desk login",
+      "expected": "refused: staff only",
+      "actual": "refused, link to guest login",
       "status": "PASS"
     },
     {
@@ -305,7 +329,7 @@
       "area": "Front desk",
       "name": "Check in a booking that starts in 10 days",
       "expected": "refused with the start date",
-      "actual": "'Booking 1007 starts on Thu, 24 Dec 2026. The guest can check in from that day.'",
+      "actual": "'Booking 1007 starts on Fri, 25 Dec 2026. The guest can check in from that day.'",
       "status": "PASS"
     },
     {
@@ -410,6 +434,14 @@
       "name": "Log out",
       "expected": "private pages ask for a login again",
       "actual": "/my-bookings -> HTTP 302",
+      "status": "PASS"
+    },
+    {
+      "id": "T55",
+      "area": "Two interfaces",
+      "name": "Front desk logs out",
+      "expected": "back to the front desk login page",
+      "actual": "-> /admin/login",
       "status": "PASS"
     }
   ]

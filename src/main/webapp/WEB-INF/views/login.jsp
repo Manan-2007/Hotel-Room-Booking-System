@@ -15,7 +15,7 @@
             </blockquote>
         </div>
         <div class="auth-form">
-            <h1>Welcome back</h1>
+            <h1>Guest login</h1>
             <p class="lead">
                 <c:choose>
                     <c:when test="${not empty param.next}">Log in to carry on. You'll come straight back to where you were.</c:when>
@@ -26,7 +26,8 @@
             <c:if test="${not empty error}">
                 <div class="notice notice-error" role="alert" style="margin-bottom:20px">
                     <span class="notice-icon"><svg class="i"><use href="${ico}#alert"/></svg></span>
-                    <div><strong>Not logged in</strong><span><c:out value="${error}" /></span></div>
+                    <div><strong>Not logged in</strong><span><c:out value="${error}" />
+                        <c:if test="${wrongPortal}"> <a href="${ctx}/admin/login">Go to the front desk login</a></c:if></span></div>
                 </div>
             </c:if>
 
@@ -46,6 +47,7 @@
 
             <c:url var="registerUrl" value="/register"><c:param name="next" value="${param.next}" /></c:url>
             <p class="auth-switch">New to Sagewood? <a href="${registerUrl}">Create an account</a></p>
+            <p class="auth-switch" style="margin-top:6px">Hotel staff? <a href="${ctx}/admin/login">Front desk login</a></p>
         </div>
     </div>
 </div>

@@ -53,7 +53,7 @@ function waitFor(method, sessionId, timeout = 15000) {
 
 async function login(base, creds) {
   const body = new URLSearchParams({ email: creds.email, password: creds.password });
-  const r = await fetch(base + "/login", { method: "POST", body, redirect: "manual" });
+  const r = await fetch(base + (creds.path || "/login"), { method: "POST", body, redirect: "manual" });
   const cookie = (r.headers.getSetCookie?.() || []).find((c) => c.startsWith("JSESSIONID="));
   if (!cookie) throw new Error("login failed for " + creds.email);
   const id = cookie.split(";")[0].split("=")[1];

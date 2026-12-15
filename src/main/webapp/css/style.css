@@ -568,7 +568,7 @@ form.inline { display: inline; margin: 0; }
 
 /* Login / register: photo on one side, form on the other */
 .auth { display: grid; gap: 0; margin-top: 28px; overflow: hidden; }
-.auth-photo { position: relative; min-height: 220px; background: var(--sage-900) center / cover no-repeat; }
+.auth-photo { position: relative; min-height: 280px; background: var(--sage-900) center / cover no-repeat; }
 .auth-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 26, 22, .05), rgba(20, 26, 22, .65)); }
 .auth-photo blockquote { position: absolute; z-index: 1; left: 28px; right: 28px; bottom: 26px; margin: 0; color: var(--white); }
 .auth-photo blockquote p { font-family: var(--display); font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
@@ -862,3 +862,8 @@ body.admin { background: #F1ECE5; }
     .date-pair .cell { padding: 8px 10px; }
     .date-pair input { font-size: 14px; }
 }
+
+/* Front desk login: its own page, outside the guest website */
+.desk-login .desk-login-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 4px; }
+.desk-login .auth { margin-bottom: 48px; }
+.desk-login .auth-photo::after { background: linear-gradient(180deg, rgba(38, 48, 42, .25), rgba(38, 48, 42, .8)); }

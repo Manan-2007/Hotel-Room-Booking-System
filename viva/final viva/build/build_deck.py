@@ -431,7 +431,7 @@ for i, (ic, head, body) in enumerate(safe):
 
 # ---------------------------------------------------------------- 13. testing and demo (Manan)
 s = slide_base(13, "Tested end to end, ready to demo", "Real HTTP requests against the real MySQL database, checked row by row")
-stats = [("51 / 51", "end-to-end tests pass", "booking, clashes, cancel, check-in/out, room CRUD, security"),
+stats = [("55 / 55", "end-to-end tests pass", "booking, clashes, cancel, check-in/out, room CRUD, both logins, security"),
          ("23 / 23", "JUnit tests pass", "bill, GST, overlap rule, dates, validation, hashing"),
          ("0", "broken links", "136 pages crawled as visitor, guest and front desk")]
 for i, (big, label, sub) in enumerate(stats):

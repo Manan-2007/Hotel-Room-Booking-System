@@ -79,8 +79,8 @@ class Browser:
             return self.get(self.local(loc))
         return status, html, loc
 
-    def login(self, email, password):
-        return self.post("/login", {"email": email, "password": password})
+    def login(self, email, password, path="/login"):
+        return self.post(path, {"email": email, "password": password})
 
 
 def sql(query):
@@ -477,13 +477,41 @@ desk = Browser()
 
 
 def t_admin_login():
-    s, _, loc = desk.login(*ADMIN)
+    s, _, loc = desk.login(*ADMIN, path="/admin/login")
     s2, html, _ = desk.get("/admin")
     ok = loc.endswith("/hotel/admin") and s2 == 200 and "Room status tonight" in html
     return f"redirect -> /admin, dashboard HTTP {s2}", ok
 
 
-case("T36", "Front desk", "Log in as the front desk", "dashboard with the room board", t_admin_login)
+case("T36", "Front desk", "Log in on the front desk login page", "dashboard with the room board", t_admin_login)
+
+
+def t_desk_needs_desk_login():
+    s, _, loc = Browser().get("/admin/bookings")
+    return f"HTTP {s} -> {loc.split('/hotel')[-1]}", s == 302 and "/admin/login?next=%2Fadmin%2Fbookings" in loc
+
+
+case("T52", "Two interfaces", "Front desk page without logging in", "sent to the front desk login, not the guest one",
+     t_desk_needs_desk_login)
+
+
+def t_admin_on_guest_login():
+    s, html, _ = Browser().login(*ADMIN)
+    ok = s == 200 and "Front desk accounts use the front desk login." in text(html)
+    return ("refused, link to front desk login" if ok else f"HTTP {s}"), ok
+
+
+case("T53", "Two interfaces", "Front desk account on the guest login", "refused with a link to the front desk login",
+     t_admin_on_guest_login)
+
+
+def t_guest_on_desk_login():
+    s, html, _ = Browser().login("atharv@example.com", GUEST, path="/admin/login")
+    ok = s == 200 and "This login is for front desk staff." in text(html)
+    return ("refused, link to guest login" if ok else f"HTTP {s}"), ok
+
+
+case("T54", "Two interfaces", "Guest account on the front desk login", "refused: staff only", t_guest_on_desk_login)
 
 
 def t_checkin():
@@ -625,6 +653,14 @@ def t_logout():
 
 
 case("T51", "Accounts", "Log out", "private pages ask for a login again", t_logout)
+
+
+def t_desk_logout():
+    s, _, loc = desk.post("/logout", {})
+    return f"-> {loc.split('/hotel')[-1]}", loc.endswith("/hotel/admin/login")
+
+
+case("T55", "Two interfaces", "Front desk logs out", "back to the front desk login page", t_desk_logout)
 
 # ---------------------------------------------------------------------------------------------
 passed = sum(r["status"] == "PASS" for r in results)

@@ -60,7 +60,7 @@ SLIDES = [
      "above. Two nights in the suite is twenty-one thousand two hundred and forty. Passwords are stored as salted "
      "hashes, never as typed."),
     (13, "Manan", "Testing and the live demo",
-     "We tested everything. Fifty-one end-to-end tests against the real database pass, and so do twenty-three JUnit "
+     "We tested everything. Fifty-five end-to-end tests against the real database pass, and so do twenty-three JUnit "
      "tests. In the demo we book a room, show the new row in MySQL Workbench, then check the guest in and out."),
     (14, "Manan", "Thank you",
      "Sagewood brings together the whole syllabus: OOP, collections, streams, exceptions, JDBC with transactions, "

@@ -15,7 +15,7 @@
 ![Servlets](https://img.shields.io/badge/Servlets%20%2B%20JSP-Tomcat%2010.1-26302A?style=flat-square&logo=apachetomcat&logoColor=white)
 ![JDBC](https://img.shields.io/badge/JDBC-PreparedStatement-A7B8A7?style=flat-square)
 ![MySQL](https://img.shields.io/badge/MySQL-8%2B-C9BDAF?style=flat-square&logo=mysql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-51%20end--to--end%20%2B%2023%20JUnit-5E7261?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-55%20end--to--end%20%2B%2023%20JUnit-5E7261?style=flat-square)
 
 [Quick start](#-quick-start) ·
 [Screens](#-screens) ·
@@ -54,14 +54,23 @@ cp src/main/resources/db.properties.example src/main/resources/db.properties
 
 `db.properties` is in `.gitignore`, so your password never goes into git. (You can also put `root` and its password there.)
 
-**3. Start the website:**
+**3. Start the website.** The start script builds it, starts Tomcat and opens your browser when it's ready:
 
 ```bash
-./mvnw package cargo:run
+./start.sh
 ```
 
-On Windows use `mvnw.cmd package cargo:run`. When you see `Press Ctrl-C to stop the container...`, open
-**http://localhost:8081/hotel**.
+On Windows, double-click **`start.bat`**. Stop it with Ctrl+C. (Without the script: `./mvnw package cargo:run`, then open
+**http://localhost:8081/hotel**.)
+
+### Two interfaces
+
+| | Who | Log in at | What they can do |
+|---|---|---|---|
+| **Guest website** | Customers | `/hotel/login` | Browse and search rooms, book, change dates, cancel, see their own bills |
+| **Front desk** | Hotel staff (ADMIN) | `/hotel/admin/login` | See **all** bookings, check guests in and out, manage rooms, revenue |
+
+Each login only accepts its own kind of account, and front desk pages send you to the front desk login.
 
 ### Demo accounts
 
@@ -69,8 +78,8 @@ These exist only in the local demo data from `02_sample_data.sql`.
 
 | Who | Email | Password |
 |---|---|---|
-| Front desk | `frontdesk@sagewood.test` | `Sagewood@123` |
-| Guests | `manan@example.com`, `arshpreet@example.com`, `atharv@example.com`, `riya@example.com` | `Guest@123` |
+| Front desk (log in at `/hotel/admin/login`) | `frontdesk@sagewood.test` | `Sagewood@123` |
+| Guests (log in at `/hotel/login`) | `manan@example.com`, `arshpreet@example.com`, `atharv@example.com`, `riya@example.com` | `Guest@123` |
 
 ### MySQL Workbench
 
@@ -115,7 +124,7 @@ Ivory `#F4EFE8`, Sand `#C9BDAF`, defined once as CSS variables in `css/style.css
 
 | Feature | What it does | Page | Code |
 |---|---|---|---|
-| **Registration and login** | Every field checked; passwords stored as salted PBKDF2 hashes | `/register`, `/login` | `RegisterServlet`, `LoginServlet`, `PasswordUtil`, `Validator` |
+| **Registration and login** | Every field checked; passwords stored as salted PBKDF2 hashes; a separate front desk login | `/register`, `/login`, `/admin/login` | `RegisterServlet`, `LoginServlet`, `PasswordUtil`, `Validator` |
 | **Available rooms** | Room types with photos and prices, free rooms tonight | `/` | `HomeServlet` |
 | **Search by category** | Single, Double, Deluxe or Suite | `/rooms?type=DELUXE` | `RoomDAO.findByType` |
 | **Check availability** | Free rooms first for any dates, each with the full price | `/rooms`, `/room?no=301` | `BookingService.takenRooms`, `Booking.overlaps` |
@@ -225,6 +234,7 @@ version, the row count of each table and the confirmed bookings (a JOIN with a `
 
 ```text
 Hotel-Room-Booking-System/
+├── start.sh, start.bat          build, start and open the browser (Mac/Linux, Windows)
 ├── pom.xml                       Maven: dependencies, JUnit, Tomcat runner (cargo, port 8081)
 ├── database/                     01 create, 02 sample data, 03 app user, 04 viva queries
 ├── src/main/java/com/hotel/
@@ -238,9 +248,9 @@ Hotel-Room-Booking-System/
 ├── src/main/webapp/
 │   ├── css/style.css             the design system: palette tokens, components, layouts
 │   ├── images/                   room and hotel photos (see images/CREDITS.md), icons.svg
-│   └── WEB-INF/views/            13 JSP pages + shared header, footer, sidebar
+│   └── WEB-INF/views/            14 JSP pages + shared header, footer, sidebar
 ├── src/test/java/                JUnit: BookingTest, BookingServiceTest, ValidatorTest
-├── tests/functional_tests.py     51 end-to-end tests against the running site and MySQL
+├── tests/functional_tests.py     55 end-to-end tests against the running site and MySQL
 ├── docs/screenshots/             the pictures in this README
 └── viva/                         presentation material
 ```
@@ -252,7 +262,7 @@ Hotel-Room-Booking-System/
 | What | How to run | Result |
 |---|---|---|
 | Unit tests (JUnit 5): bill, GST, overlap rule, dates, validation, hashing | `./mvnw test` | 23 / 23 pass |
-| End-to-end: real HTTP requests, then the rows in MySQL are checked | `python3 tests/functional_tests.py` | 51 / 51 pass |
+| End-to-end: real HTTP requests, then the rows in MySQL are checked | `python3 tests/functional_tests.py` | 55 / 55 pass |
 | Every link, image and stylesheet, as visitor, guest and front desk | crawler | 0 broken |
 
 The end-to-end report with expected and actual results for every case is in `tests/TEST_REPORT.md`.
