@@ -91,7 +91,7 @@ para("Sagewood: Hotel Room Booking System", 24, True, SAGE9, after=2)
 para("Final viva: presentation script", 15, False, SAGE, after=10)
 para("   ·   ".join(TEAM), 12, True, INK, after=2)
 total_words = sum(words(s[3]) for s in SLIDES) + sum(words(h) for h in HANDOFFS.values())
-para(f"14 slides   ·   about {mmss(total_words)} at {WPM} words a minute   ·   Order: Atharv → Arshpreet → Manan "
+para(f"{len(SLIDES)} slides   ·   about {mmss(total_words)} at {WPM} words a minute   ·   Order: Atharv → Arshpreet → Manan "
      "(the same order and topics as the first viva)", 11, False, MUTED, after=14)
 
 # ---------------------------------------------------------------- timing
@@ -100,7 +100,7 @@ rows = [["Presenter", "Section", "Slides", "Words", "Time"]]
 for name, title, (a, b) in SECTIONS:
     w = sum(words(s[3]) for s in SLIDES if a <= s[0] <= b) + sum(words(h) for k, h in HANDOFFS.items() if a <= k <= b)
     rows.append([name, title, f"{a}–{b}", w, mmss(w)])
-rows.append(["", "TOTAL", "1–14", total_words, mmss(total_words)])
+rows.append(["", "TOTAL", f"1–{len(SLIDES)}", total_words, mmss(total_words)])
 table(rows, [3.0, 6.0, 2.0, 2.0, 2.0])
 
 # ---------------------------------------------------------------- delivery notes
@@ -135,8 +135,9 @@ for name, title, (a, b) in SECTIONS:
 
 # ---------------------------------------------------------------- handoffs
 para("SPEAKER HANDOFFS (ONE LINE EACH)", 12, True, SAGE, before=12, after=4)
-para(f"Atharv → Arshpreet:  “{HANDOFFS[4]}”", 11.5, after=3)
-para(f"Arshpreet → Manan:  “{HANDOFFS[8]}”", 11.5, after=10)
+(h1, h2) = sorted(HANDOFFS)
+para(f"Atharv → Arshpreet:  “{HANDOFFS[h1]}”", 11.5, after=3)
+para(f"Arshpreet → Manan:  “{HANDOFFS[h2]}”", 11.5, after=10)
 
 # ---------------------------------------------------------------- questions to own
 para("QUESTIONS EACH OF YOU SHOULD BE READY FOR", 12, True, SAGE, before=6, after=4)
