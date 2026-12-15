@@ -5,6 +5,7 @@
 <%@ include file="head.jspf" %>
 <body class="admin">
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
 <div class="shell">
     <aside class="side">
         <a class="brand" href="${ctx}/admin" aria-label="Sagewood front desk">

@@ -7,7 +7,7 @@
 <%@ include file="common/header.jspf" %>
 
 <div class="wrap">
-    <div class="page-head" style="padding-bottom:18px">
+    <div class="page-head" style="padding-bottom:22px">
         <a class="crumb" href="${ctx}/rooms?checkIn=${checkIn}&amp;checkOut=${checkOut}"><svg class="i"><use href="${ico}#back"/></svg>All rooms</a>
         <div class="room-title">
             <h1>${room.type.label} room ${room.number}</h1>
@@ -59,7 +59,7 @@
                     <b>₹<fmt:formatNumber value="${room.pricePerNight}" pattern="#,##0" /></b><span>a night, before GST</span>
                 </div>
 
-                <form method="get" action="${ctx}/room">
+                <form method="get" action="${ctx}/room" data-auto-submit>
                     <input type="hidden" name="no" value="${room.number}">
                     <div class="date-pair">
                         <div class="cell"><label for="checkIn">Check-in</label>
@@ -67,7 +67,7 @@
                         <div class="cell"><label for="checkOut">Check-out</label>
                             <input type="date" id="checkOut" name="checkOut" value="${checkOut}" min="${today}" required></div>
                     </div>
-                    <button class="btn btn-secondary btn-block" type="submit" style="margin-top:10px">Check these dates</button>
+                    <button class="btn btn-secondary btn-block js-hide" type="submit" style="margin-top:10px">Check these dates</button>
                 </form>
 
                 <div aria-live="polite">

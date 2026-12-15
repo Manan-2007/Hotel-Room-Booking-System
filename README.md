@@ -116,7 +116,13 @@ Already have Tomcat 10.1+? `./mvnw package` builds `target/hotel.war`; copy it i
 | ![Front desk](docs/screenshots/front-desk.jpg) | ![Bookings](docs/screenshots/front-desk-bookings.jpg) |
 
 Every page also works on a phone and a tablet. Colours: Sage `#6B7F6E`, Moss `#A7B8A7`, Mist `#D9E1D9`,
-Ivory `#F4EFE8`, Sand `#C9BDAF`, defined once as CSS variables in `css/style.css`.
+Ivory `#F4EFE8`, Sand `#C9BDAF`, defined once as CSS variables in `css/style.css`. Type: Instrument Serif for
+headlines, Figtree for text.
+
+The look and feel is front end only. One small optional script, `js/app.js`, adds a two-month date range calendar,
+a guests stepper, a first-visit loader, scroll reveals, counting numbers and toast messages. It sends the same form
+fields as before, so the servlets don't change, and with JavaScript switched off every page still works with plain
+HTML5 date boxes. Motion turns off for anyone whose system asks for reduced motion.
 
 ---
 
@@ -246,11 +252,13 @@ Hotel-Room-Booking-System/
 │   └── tools/JdbcCheck.java      JDBC on its own (mvnw compile exec:java)
 ├── src/main/resources/           db.properties.example (copy to db.properties)
 ├── src/main/webapp/
-│   ├── css/style.css             the design system: palette tokens, components, layouts
+│   ├── css/style.css             the design system: palette tokens, components, layouts, motion
+│   ├── js/app.js                 optional: date range calendar, guests stepper, animations
 │   ├── images/                   room and hotel photos (see images/CREDITS.md), icons.svg
 │   └── WEB-INF/views/            14 JSP pages + shared header, footer, sidebar
 ├── src/test/java/                JUnit: BookingTest, BookingServiceTest, ValidatorTest
 ├── tests/functional_tests.py     55 end-to-end tests against the running site and MySQL
+├── tests/link_crawl.py           follows every link and file as visitor, guest and front desk
 ├── docs/screenshots/             the pictures in this README
 └── viva/                         presentation material
 ```

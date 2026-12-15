@@ -195,7 +195,7 @@ def tests_section():
 and the real <code>hotel_booking</code> database (<code>tests/functional_tests.py</code>). Each test sends real HTTP requests
 like a browser, then checks the page and the rows in MySQL.
 <br><b>Unit tests (JUnit 5):</b> {jt - jf} of {jt} passed (<code>./mvnw test</code>).
-<br><b>Links:</b> every page was crawled as a visitor, a guest and the front desk: 136 pages, 23 images and stylesheets, 0 broken.
+<br><b>Links:</b> every page was crawled as a visitor, a guest and the front desk: 206 pages, images, stylesheets and scripts, 0 broken.
 <br><b>Visual check:</b> every page was viewed at desktop (1440 px), tablet (820 px) and phone (390 px) widths.</p>
 {table(rows)}
 <h3>JUnit</h3>
@@ -285,8 +285,8 @@ qa = [
     ("How do check-in and check-out work?", "Check-in is allowed from the check-in date until the last night, only for BOOKED. Check-out only for CHECKED_IN; it records the time and the bill counts as paid. Each is one guarded UPDATE."),
     ("How did you test it?", "23 JUnit tests for the rules, 55 end-to-end tests over HTTP that also check MySQL rows, a crawler for broken links, and a visual check at three screen widths."),
     ("What would you add next?", "Online payment, email confirmations, a connection pool, and room photos uploaded by the front desk."),
-    ("Where did the design come from?", "The palette sheet (Sage, Moss, Mist, Ivory, Sand), Inter for text, and two dashboard references for the front desk: a sidebar, a room status grid, stat cards and a bookings table."),
-    ("Is there any JavaScript?", "No. Pages are HTML and CSS only, as the stack asks; forms post to servlets. Date pickers and validation hints come from HTML5 inputs."),
+    ("Where did the design come from?", "The palette sheet (Sage, Moss, Mist, Ivory, Sand), Figtree for text, Instrument Serif for headlines, and two dashboard references for the front desk: a sidebar, a room status grid, stat cards and a bookings table."),
+    ("Is there any JavaScript?", "One small optional file, js/app.js, for the look and feel only: the date range calendar, the guests stepper and the animations. It sends the same form fields, so the servlets never know it is there. Switch JavaScript off and every page still works with plain HTML5 date boxes; all the rules, checks and SQL stay in Java."),
     ("How does the site work on phones?", "One stylesheet with CSS grid and media queries at 560, 640 and 960 px; the front desk sidebar becomes a top bar on small screens."),
 ]
 
@@ -319,7 +319,7 @@ which rooms are free for their dates, see the full price with GST, then book. Th
 the day before check-in, and see every bill. The front desk logs in to a dashboard: tonight's room board, guests to check
 in and out, every booking with search and status filters, revenue by room type, and adding, editing and deleting rooms.</p>
 <p>It uses exactly the stack in the brief: HTML5 and CSS3 pages (JSP with JSTL), Java Servlets on Apache Tomcat 10.1, Core
-Java for the rules, JDBC with MySQL Connector/J, and MySQL 9. No framework, no JavaScript.</p>
+Java for the rules, JDBC with MySQL Connector/J, and MySQL 9. No framework; one optional script for the calendar and animations.</p>
 <h3>Every feature in the brief, and where it is</h3>
 {table([["Feature in the brief", "Page", "Main code"],
         ["Customer registration and login", "/register, /login", "RegisterServlet, LoginServlet, PasswordUtil, Validator"],
@@ -344,9 +344,11 @@ management (full CRUD); passwords are hashed; and the project now has JUnit and 
 "arriving" rooms; Sand marks "leaving today" and warm accents. A slightly darker sage (<code>--sage-600 #5E7261</code>) is used under
 white text so buttons pass the WCAG AA contrast check.</p>
 <h3>Typography and components</h3>
-<p>Inter for all interface text (as in the palette sheet), Cormorant Garamond for large headlines to give the hotel side a
-premium feel. Components follow the sheet: pill buttons, a pill search bar, segmented tabs, a success notification with
-a check icon, progress bars for revenue.</p>
+<p>Figtree for interface text and Instrument Serif for large headlines, to keep the hotel side calm and light.
+Components follow the sheet: pill buttons, a search dock, segmented tabs, toast messages with a check icon, progress bars
+for revenue. Motion comes from CSS plus one optional script: a first-visit loader, a slowly drifting hero photo, scroll
+reveals, a two-month date range calendar and a guests stepper. All of it switches off for people who ask their system
+for reduced motion.</p>
 <h3>Layout references</h3>
 <p>The front desk follows the two dashboard samples: a left sidebar with the active page filled in, stat cards with tinted
 icon chips, a colour-coded room status grid, a bookings table with search, tabs and row actions, and order-style cards
@@ -360,7 +362,7 @@ for bookings (used for My bookings and the bill).</p>
         ["Price copied into each booking", "Changing a room's price never changes an old bill"],
         ["Post/Redirect/Get", "Refreshing after a booking can't book again"],
         ["db.properties kept out of git", "No password in the repository; an example file shows the format"],
-        ["No JavaScript", "The stack is HTML and CSS; HTML5 inputs give date pickers and basic checks"]])}
+        ["JavaScript only for looks", "js/app.js adds the calendar and motion; pages work without it, all logic stays in Java"]])}
 </section>
 
 <section>
@@ -460,7 +462,7 @@ room. Status moves BOOKED → CHECKED_IN → CHECKED_OUT, or BOOKED → CANCELLE
 <section>
 <h2>12. Screens</h2>
 <div class='grid2'>
-{''.join(fig('../screenshots/' + f, c) for f, c in [("01-home.jpg","Home: search bar over the hero photo"),("03-rooms.jpg","Rooms: availability for the chosen dates"),
+{''.join(fig('../screenshots/' + f, c) for f, c in [("01-home.jpg","Home: full-screen photo with the search dock"),("03-rooms.jpg","Rooms: availability for the chosen dates"),
  ("04-room.jpg","Room page: bill before booking"),("05-booking.jpg","Booking and bill"),("06-my-bookings.jpg","My bookings"),("07-change-dates.jpg","Change dates"),
  ("10-admin-dashboard.jpg","Front desk dashboard"),("11-admin-bookings.jpg","Bookings: search, tabs, check in/out"),
  ("12-admin-rooms.jpg","Rooms: edit and delete"),("13-admin-room-form.jpg","Edit a room"),("09-date-error.jpg","A date mistake, explained"),("16-tablet-admin.jpg","Front desk on a tablet")])}

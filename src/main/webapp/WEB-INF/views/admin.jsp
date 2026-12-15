@@ -20,23 +20,23 @@
 <div class="stats">
     <div class="stat">
         <div class="stat-icon tint-sage"><svg class="i"><use href="${ico}#bed"/></svg></div>
-        <b>${busyTonight} <small>of ${report.roomCount}</small></b><span>Taken tonight, ${occupancy}%</span>
+        <b data-count>${busyTonight} <small>of ${report.roomCount}</small></b><span>Taken tonight, ${occupancy}%</span>
     </div>
     <div class="stat">
         <div class="stat-icon tint-moss"><svg class="i"><use href="${ico}#key"/></svg></div>
-        <b>${arrivals.size()}</b><span>To check in</span>
+        <b data-count>${arrivals.size()}</b><span>To check in</span>
     </div>
     <div class="stat">
         <div class="stat-icon tint-sand"><svg class="i"><use href="${ico}#logout"/></svg></div>
-        <b>${dueOut}</b><span>Due to check out today</span>
+        <b data-count>${dueOut}</b><span>Due to check out today</span>
     </div>
     <div class="stat">
         <div class="stat-icon tint-sage"><svg class="i"><use href="${ico}#rupee"/></svg></div>
-        <b>₹<fmt:formatNumber value="${report.bookedRevenue}" pattern="#,##0" /></b><span>Booked revenue, with GST</span>
+        <b data-count>₹<fmt:formatNumber value="${report.bookedRevenue}" pattern="#,##0" /></b><span>Booked revenue, with GST</span>
     </div>
     <div class="stat">
         <div class="stat-icon tint-clay"><svg class="i"><use href="${ico}#check"/></svg></div>
-        <b>₹<fmt:formatNumber value="${report.collected}" pattern="#,##0" /></b><span>Paid at check-out</span>
+        <b data-count>₹<fmt:formatNumber value="${report.collected}" pattern="#,##0" /></b><span>Paid at check-out</span>
     </div>
 </div>
 

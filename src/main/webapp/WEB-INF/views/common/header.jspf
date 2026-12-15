@@ -1,13 +1,22 @@
 <%-- Top of every guest page: <head>, the menu bar and the one-time messages. --%>
 <%@ include file="head.jspf" %>
-<body>
+<body class="${nav == 'home' ? 'home' : ''}">
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<%-- first-visit loader: the leaf draws itself and the curtain lifts (styles in section 7 of style.css) --%>
+<div class="loader" aria-hidden="true">
+    <div class="loader-inner">
+        <svg viewBox="0 0 32 32"><path class="leaf" d="M9 23c0-8.5 5-13.5 14-14 0 9-5 14-14 14Z"/><path class="vein" d="M9 23c3.2-4 6.2-6.8 10.5-9"/></svg>
+        <div class="loader-word"><span>S</span><span style="animation-delay:.05s">a</span><span style="animation-delay:.1s">g</span><span style="animation-delay:.15s">e</span><span style="animation-delay:.2s">w</span><span style="animation-delay:.25s">o</span><span style="animation-delay:.3s">o</span><span style="animation-delay:.35s">d</span></div>
+        <div class="loader-bar"></div>
+    </div>
+</div>
 
 <header class="site-header">
     <div class="wrap header-inner">
         <a class="brand" href="${ctx}/" aria-label="Sagewood home">
             <%@ include file="logo.jspf" %>
-            <span><span class="brand-name">Sagewood</span><span class="brand-sub">Hill retreat, 10 rooms</span></span>
+            <span><span class="brand-name">Sagewood</span><span class="brand-sub">Hill retreat</span></span>
         </a>
         <nav class="nav" aria-label="Main">
             <a href="${ctx}/rooms" ${nav == 'rooms' ? 'aria-current="page"' : ''}>Rooms</a>
@@ -35,4 +44,4 @@
 </header>
 
 <main id="main">
-<div class="wrap"><%@ include file="notices.jspf" %></div>
+<%@ include file="notices.jspf" %>

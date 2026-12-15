@@ -12,20 +12,20 @@
         <p>Choose your dates and a room type. Rooms that are free for those dates come first.</p>
     </div>
 
-    <form class="filters" method="get" action="${ctx}/rooms">
+    <form class="dock filters" method="get" action="${ctx}/rooms">
         <div class="seg">
             <svg class="i"><use href="${ico}#calendar"/></svg>
-            <div style="flex:1"><label for="checkIn">Check-in</label>
+            <div style="flex:1;min-width:0"><label for="checkIn">Check-in</label>
                 <input type="date" id="checkIn" name="checkIn" value="${checkIn}" min="${today}" required></div>
         </div>
         <div class="seg">
             <svg class="i"><use href="${ico}#calendar"/></svg>
-            <div style="flex:1"><label for="checkOut">Check-out</label>
+            <div style="flex:1;min-width:0"><label for="checkOut">Check-out</label>
                 <input type="date" id="checkOut" name="checkOut" value="${checkOut}" min="${today}" required></div>
         </div>
         <div class="seg">
             <svg class="i"><use href="${ico}#bed"/></svg>
-            <div style="flex:1"><label for="type">Room type</label>
+            <div style="flex:1;min-width:0"><label for="type">Room type</label>
                 <select id="type" name="type">
                     <option value="">Any room</option>
                     <c:forEach items="${types}" var="t">
@@ -73,7 +73,6 @@
                             <div class="chips">
                                 <span class="chip"><svg class="i"><use href="${ico}#bed"/></svg>${r.bedType}</span>
                                 <span class="chip"><svg class="i"><use href="${ico}#users"/></svg>Sleeps ${r.capacity}</span>
-                                <span class="chip"><svg class="i"><use href="${ico}#size"/></svg>${r.sizeSqft} sq ft</span>
                             </div>
                             <div class="foot">
                                 <div>

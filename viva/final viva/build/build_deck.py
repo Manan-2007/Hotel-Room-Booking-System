@@ -234,7 +234,7 @@ picture(s, SHOTS + "14-mobile-home.jpg", 10.95, 3.55, 1.95, 3.25, radius=0.2, bo
 # ---------------------------------------------------------------- 4. stack and architecture (Atharv)
 s = slide_base(4, "Built with the course's stack, no framework",
                "HTML and CSS pages, Java Servlets on Tomcat, JDBC and MySQL")
-stack = [("globe", "HTML5 + CSS3, JSP + JSTL", "13 pages, one stylesheet, no JavaScript"),
+stack = [("globe", "HTML5 + CSS3, JSP + JSTL", "14 pages, one stylesheet, one optional script"),
          ("grid", "Java Servlets on Tomcat 10.1", "16 servlets and 1 filter, mapped with @WebServlet"),
          ("leaf", "Core Java", "OOP, collections, streams, exceptions"),
          ("key", "JDBC (MySQL Connector/J)", "PreparedStatement, ResultSet, transactions"),
@@ -318,8 +318,8 @@ for i, (nm, hx) in enumerate(sw):
     text(s, x - 0.1, 3.1, 0.92, 0.3, "#" + hx, 10, MUTED, align=PP_ALIGN.CENTER)
 box(s, 0.6, 3.6, 4.5, 1.15, SURFACE, LINE, 0.18)
 text(s, 0.85, 3.72, 1.2, 0.9, "Aa", 40, INK, HEAD, True)
-text(s, 2.1, 3.8, 2.9, 0.9, [[("Inter", {"bold": True, "size": 15})], "for all text: light, regular, medium, semibold",
-                             [("Cormorant Garamond", {"bold": True, "size": 13})]], 12, MUTED, spacing=1.05)
+text(s, 2.1, 3.8, 2.9, 0.9, [[("Figtree", {"bold": True, "size": 15})], "for all text: regular, medium, semibold, bold",
+                             [("Instrument Serif", {"bold": True, "size": 13})]], 12, MUTED, spacing=1.05)
 feats = ["Real room photos and a full price with GST", "Pill buttons, segmented tabs, status pills",
          "A sidebar dashboard for the front desk", "Works on phone, tablet and desktop"]
 for i, f in enumerate(feats):
@@ -433,7 +433,7 @@ for i, (ic, head, body) in enumerate(safe):
 s = slide_base(13, "Tested end to end, ready to demo", "Real HTTP requests against the real MySQL database, checked row by row")
 stats = [("55 / 55", "end-to-end tests pass", "booking, clashes, cancel, check-in/out, room CRUD, both logins, security"),
          ("23 / 23", "JUnit tests pass", "bill, GST, overlap rule, dates, validation, hashing"),
-         ("0", "broken links", "136 pages crawled as visitor, guest and front desk")]
+         ("0", "broken links", "206 pages and files crawled as visitor, guest and front desk")]
 for i, (big, label, sub) in enumerate(stats):
     y = 2.0 + i * 1.62
     box(s, 0.6, y, 5.4, 1.45, SURFACE, LINE, 0.2, shade=True)

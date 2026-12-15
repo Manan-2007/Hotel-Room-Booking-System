@@ -16,8 +16,11 @@
     <meta name="description" content="Sagewood is a ten-room hill retreat. See which rooms are free, check the full price with GST and book online.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif&display=swap">
     <%-- ?v= makes browsers fetch the new file after style.css changes; raise it when you edit the CSS --%>
-    <link rel="stylesheet" href="${ctx}/css/style.css?v=4">
+    <link rel="stylesheet" href="${ctx}/css/style.css?v=6">
+    <%-- "js" switches on the motion styles; "intro" plays the loader on the first page of a visit --%>
+    <script>document.documentElement.classList.add("js");try{if(!sessionStorage.getItem("sagewood-intro"))document.documentElement.classList.add("intro")}catch(e){}</script>
+    <script src="${ctx}/js/app.js?v=1" defer></script>
     <link rel="icon" href="${ctx}/favicon.svg" type="image/svg+xml">
 </head>

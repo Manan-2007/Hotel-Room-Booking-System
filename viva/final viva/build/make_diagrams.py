@@ -79,7 +79,7 @@ def architecture():
     s = Svg(1600, 920, "architecture")
     heading(s, "System architecture", "One request, from the browser to MySQL and back. Every box is code in this project, except the browser, Tomcat and MySQL.")
     # browser
-    s.box(48, 190, 250, 330, "Browser", ["HTML5 pages", "CSS3 (style.css)", "Forms: GET / POST", "Links and buttons", "No JavaScript needed"], head=SAND)
+    s.box(48, 190, 250, 330, "Browser", ["HTML5 pages", "CSS3 (style.css)", "Forms: GET / POST", "Links and buttons", "Optional js/app.js (looks only)"], head=SAND)
     # tomcat frame
     s.rect(350, 150, 900, 720, SURFACE, SAGE, 22, 2)
     s.text(372, 182, "Apache Tomcat 10.1  (servlet container)", 16, 600, SAGE6)
