@@ -6,17 +6,17 @@ The deck follows the teacher's brief layer by layer, the way the Synora decks fo
 every content slide carries a "NN · TOPIC" label naming the part of the brief it covers.
 
 Same team, same order and same topics as the first viva:
-  Atharv    - opening and the project                    (slides 1-5)
-  Arshpreet - frontend, servlets and Core Java           (slides 6-11)
-  Manan     - database, JDBC, the rules and closing      (slides 12-19)
+  Atharv    - opening and the project                    (slides 1-6)
+  Arshpreet - frontend, servlets and Core Java           (slides 7-12)
+  Manan     - database, JDBC, the rules and closing      (slides 13-19)
 """
 
 TEAM = ["Atharv Bains", "Arshpreet Kaur", "Manan Kochhar"]
 
 SECTIONS = [
-    ("Atharv", "Opening and the project", (1, 5)),
-    ("Arshpreet", "Frontend, servlets and Core Java", (6, 11)),
-    ("Manan", "Database, JDBC, the rules and closing", (12, 19)),
+    ("Atharv", "Opening and the project", (1, 6)),
+    ("Arshpreet", "Frontend, servlets and Core Java", (7, 12)),
+    ("Manan", "Database, JDBC, the rules and closing", (13, 19)),
 ]
 
 # (slide number, speaker, slide title, what they say)
@@ -36,48 +36,49 @@ SLIDES = [
      "types, the clash check, our exception and the bill. The menu became web pages, and the text file became a "
      "MySQL database."),
     (5, "Atharv", "Tech stack",
-     "We followed the brief's four layers: HTML and CSS pages, Core Java for the logic, JDBC for the connection and "
-     "MySQL for the data. Java Servlets on Tomcat handle the browser's requests, with no framework, as the brief suggests."),
-    (6, "Arshpreet", "Frontend: HTML and CSS",
-     "The brief asks for forms, a dashboard, tables, buttons and navigation, and here they are. The forms check their "
-     "fields in the browser with required and pattern, and the server checks them again. All the styling is one "
-     "stylesheet using Flexbox, Grid and media queries."),
-    (7, "Arshpreet", "Design on every screen",
-     "We kept the design calm: a sage and ivory palette, Figtree for text and Instrument Serif for headings. "
-     "Every page works on a phone. One small optional script adds the date calendar and the animations; the site "
-     "still works without it."),
-    (8, "Arshpreet", "Servlets and JSP",
+     "We followed the brief's stack. The browser gets HTML and CSS pages. Tomcat runs our Java servlets and the "
+     "hotel's rules. JDBC carries the SQL to MySQL. There is no framework, as the brief suggests."),
+    (6, "Atharv", "Project structure",
+     "The code is thirty-three Java classes in five packages, each with one job: model, dao, service, web and util. "
+     "One command, start.sh, builds it with Maven, starts Tomcat and opens the site."),
+    (7, "Arshpreet", "Frontend: HTML",
+     "The brief asks for forms, a dashboard, tables, buttons and navigation, and here they are. The forms check "
+     "their fields in the browser with required and pattern, and the server checks them again."),
+    (8, "Arshpreet", "Frontend: CSS",
+     "All the styling is one stylesheet: Flexbox and Grid for layout, media queries for phones, and colour "
+     "variables for the sage palette. One small optional script adds the date calendar and the animations; the "
+     "site still works without it."),
+    (9, "Arshpreet", "Servlets and JSP",
      "Here is how a page is made. The browser asks for /rooms. AuthFilter checks the login, RoomsServlet reads the "
      "dates, asks the DAO for rooms and hands them to a JSP page, which loops over them with c:forEach and sends HTML back."),
-    (9, "Arshpreet", "Classes and packages",
-     "Our thirty-three classes sit in five packages. Model has plain objects like Room and Booking. DAO holds every "
-     "SQL query. Service holds the hotel's rules. Web has one servlet per page, and util checks input and hashes passwords."),
-    (10, "Arshpreet", "OOP in our code",
-     "We use the OOP ideas we studied. Fields are private with getters. Every servlet extends our BaseServlet, which "
-     "extends HttpServlet. AuthFilter implements the Filter interface. Room types and booking statuses are enums, and "
-     "BookingException is our own checked exception."),
-    (11, "Arshpreet", "Collections and validation",
+    (10, "Arshpreet", "How the classes work together",
+     "A servlet only reads the request and shows a page. For a booking it calls BookingService, which holds the "
+     "rules and calls BookingDAO for the SQL. If a rule is broken, the service throws BookingException and the "
+     "servlet shows its message. Model objects like Booking travel between all of them."),
+    (11, "Arshpreet", "OOP in our code",
+     "We use the OOP ideas we studied. Booking's fields are private, with getters. Every servlet extends "
+     "our BaseServlet, which extends HttpServlet. AuthFilter implements the Filter interface. Room types and "
+     "booking statuses are enums, and BookingException is our own checked exception."),
+    (12, "Arshpreet", "Collections and validation",
      "For data structures we use lists, sets and maps. The rooms page puts free rooms first with a Comparator, and "
-     "the home page groups rooms by type with a stream into an EnumMap. Names, phone numbers, emails and ID proofs are checked with regular expressions."),
-    (12, "Manan", "The database",
+     "the home page groups rooms by type with a stream into an EnumMap. Names, phone numbers, emails and ID proofs "
+     "are checked with regular expressions."),
+    (13, "Manan", "The database",
      "MySQL has three tables: users, rooms and bookings. Bookings links to the other two with foreign keys. CHECK "
      "constraints stop a check-out before check-in, and we copy the price into each booking so old bills never change."),
-    (13, "Manan", "JDBC and CRUD",
+    (14, "Manan", "JDBC and CRUD",
      "JDBC works in five steps: load the driver, open a connection, prepare the SQL with question marks, run it, and "
      "turn each row of the ResultSet into a Java object. We use all four CRUD operations, always with PreparedStatement."),
-    (14, "Manan", "One booking, step by step",
+    (15, "Manan", "One booking, step by step",
      "Here is one booking. BookingService checks the dates, starts a transaction, locks the room's row, looks for any "
      "clash, inserts the booking and commits. If anything clashes, it rolls back and the guest sees a clear message."),
-    (15, "Manan", "No double bookings",
+    (16, "Manan", "No double bookings",
      "The key rule: two stays clash when each one starts before the other ends, so a guest can arrive on the day "
      "another leaves. We tested eight people booking the same room at the same moment, and exactly one booking was saved."),
-    (16, "Manan", "The bill and safety",
+    (17, "Manan", "The bill and safety",
      "The bill is nights times price, plus GST: five percent up to seventy-five hundred rupees a night, eighteen percent "
      "above. Two nights in the suite is twenty-one thousand two hundred and forty. Passwords are stored as salted "
      "hashes, never as typed."),
-    (17, "Manan", "Testing and the live demo",
-     "We tested everything. Fifty-five end-to-end tests against the real database pass, and so do twenty-three JUnit "
-     "tests. In the demo we book a room, show the new row in MySQL Workbench, then check the guest in and out."),
     (18, "Manan", "The whole brief, covered",
      "To sum up: every item in the brief's four layers is in Sagewood. On top of it we added a front desk login, "
      "changing dates, row locking, password hashing, room management and automated tests."),
@@ -86,8 +87,8 @@ SLIDES = [
 ]
 
 HANDOFFS = {
-    5: "Now Arshpreet will show the pages and the Java behind them.",
-    11: "Now Manan will explain the database, JDBC and the rules.",
+    6: "Now Arshpreet will show the pages and the Java behind them.",
+    12: "Now Manan will explain the database, JDBC and the rules.",
 }
 
 # the live demo, in order (used by the script and the demo guide)

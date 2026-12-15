@@ -1,677 +1,644 @@
 """
-Builds the final viva deck (editable PowerPoint) from the real screenshots and diagrams.
+Builds the final viva deck (editable PowerPoint).
     python3 build_deck.py        -> ../Sagewood_Final_Viva.pptx
 
-Built like the Synora decks and the evaluation 1 deck: every content slide has a "NN · TOPIC" label
-naming the part of the teacher's brief it covers, real code with its file name, and counts taken
-from the project itself.
+Same look as the evaluation 1 deck and the Synora decks (helpers in sagekit.py): dot-and-number section
+labels that follow the teacher's brief, code windows with real code and file names, natively drawn
+diagrams and pipelines, counts taken from the project, and a dark textured title and closing slide.
+The colours, photos and screenshots are Sagewood's.
 
-Fonts are Cambria (titles) and Calibri (text): both come with Microsoft Office on Windows and Mac,
-so the deck looks the same on any college computer.
+Fonts are Arial and Courier New, which every college computer has.
 """
-from pptx import Presentation
-from pptx.util import Inches, Pt
-from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-from pptx.oxml.ns import qn
-from lxml import etree
-from PIL import Image
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Inches
 
-from viva_content import SLIDES, HANDOFFS, TEAM
+from sagekit import *  # noqa: F401,F403  (palette and drawing helpers)
+from sagekit import _box, _runs
+from viva_content import HANDOFFS, SLIDES, TEAM
 
-SHOTS, DIAG, ICONS = "../screenshots/", "../diagrams/", "icons/"
+SHOTS = "../screenshots/"
 IMAGES = "../../../src/main/webapp/images/"
+LEAF = "icons/light-leaf.png"
 OUT = "../Sagewood_Final_Viva.pptx"
 
-SAGE, SAGE6, SAGE7, SAGE9 = "6B7F6E", "5E7261", "4E6151", "26302A"
-MOSS, MIST, IVORY, SAND = "A7B8A7", "D9E1D9", "F4EFE8", "C9BDAF"
-INK, MUTED, LINE, WHITE, SURFACE = "1F2A22", "5F6B63", "E2DACE", "FFFFFF", "FBF9F5"
-CLAY, CLAYBG, OKBG = "9A4F40", "F4E4DE", "E4EBE4"
-TERM = "1C221E"
-HEAD, BODY, MONO = "Cambria", "Calibri", "Courier New"
-W, H = 13.333, 7.5
-
-prs = Presentation()
-prs.slide_width, prs.slide_height = Inches(W), Inches(H)
-BLANK = prs.slide_layouts[6]
+deck = Deck()
+W = deck.W
 
 
-def rgb(h):
-    return RGBColor.from_string(h)
-
-
-def background(slide, color):
-    fill = slide.background.fill
-    fill.solid()
-    fill.fore_color.rgb = rgb(color)
-
-
-def shadow(shape, alpha=16000, blur=228600, dist=50800):
-    """A soft drop shadow. A shape may hold only ONE <a:effectLst>: python-pptx already writes an empty one
-    for shadow.inherit = False, so we fill that one in. (Adding a second one made PowerPoint offer a repair.)"""
-    spPr = shape._element.spPr
-    eff = spPr.find(qn("a:effectLst"))
-    if eff is None:
-        eff = etree.SubElement(spPr, qn("a:effectLst"))
-    for child in list(eff):
-        eff.remove(child)
-    sh = etree.SubElement(eff, qn("a:outerShdw"), blurRad=str(blur), dist=str(dist), dir="5400000", algn="t", rotWithShape="0")
-    c = etree.SubElement(sh, qn("a:srgbClr"), val=INK)
-    etree.SubElement(c, qn("a:alpha"), val=str(alpha))
-
-
-def box(slide, x, y, w, h, fill=WHITE, line=None, radius=0.18, name=None, shade=False):
-    shp = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE,
-                                 Inches(x), Inches(y), Inches(w), Inches(h))
-    if radius:
-        shp.adjustments[0] = min(0.5, radius / min(w, h))
-    shp.fill.solid()
-    shp.fill.fore_color.rgb = rgb(fill)
-    if line:
-        shp.line.color.rgb = rgb(line)
-        shp.line.width = Pt(1)
-    else:
-        shp.line.fill.background()
-    shp.shadow.inherit = False
-    if shade:
-        shadow(shp)
-    if name:
-        shp.name = name
-    shp.text_frame.text = ""
-    return shp
-
-
-def text(slide, x, y, w, h, paras, size=16, color=INK, font=BODY, bold=False, align=PP_ALIGN.LEFT,
-         anchor=MSO_ANCHOR.TOP, spacing=1.1, after=0, italic=False, name=None, spc=None):
-    """paras: a string, or a list of paragraphs; each paragraph a string or a list of (text, options) runs."""
-    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-    tf.vertical_anchor = anchor
-    if isinstance(paras, str):
-        paras = [paras]
-    for i, p in enumerate(paras):
-        para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        para.alignment = align
-        para.line_spacing = spacing
-        para.space_after = Pt(after)
-        runs = [(p, {})] if isinstance(p, str) else p
-        for t, o in runs:
-            r = para.add_run()
-            r.text = t
-            f = r.font
-            f.name = o.get("font", font)
-            f.size = Pt(o.get("size", size))
-            f.bold = o.get("bold", bold)
-            f.italic = o.get("italic", italic)
-            f.color.rgb = rgb(o.get("color", color))
-            if o.get("spc", spc):
-                r._r.get_or_add_rPr().set("spc", str(o.get("spc", spc)))
-    if name:
-        tb.name = name
-    return tb
-
-
-def picture(slide, path, x, y, w, h, radius=0.18, border=None, shade=False, focus=0.5):
-    """Places an image filling the box (cropped, never stretched), with rounded corners."""
-    iw, ih = Image.open(path).size
-    box_ratio, img_ratio = w / h, iw / ih
-    pic = slide.shapes.add_picture(path, Inches(x), Inches(y), Inches(w), Inches(h))
-    if img_ratio > box_ratio:          # too wide: crop the sides
-        cut = 1 - box_ratio / img_ratio
-        pic.crop_left, pic.crop_right = cut * focus, cut * (1 - focus)
-    elif img_ratio < box_ratio:        # too tall: crop top and bottom
-        cut = 1 - img_ratio / box_ratio
-        pic.crop_top, pic.crop_bottom = cut * focus, cut * (1 - focus)
-    if radius:
-        geom = pic._element.spPr.find(qn("a:prstGeom"))
-        geom.set("prst", "roundRect")
-        av = geom.find(qn("a:avLst"))
-        if av is None:
-            av = etree.SubElement(geom, qn("a:avLst"))
-        gd = etree.SubElement(av, qn("a:gd"), name="adj")
-        gd.set("fmla", f"val {int(min(50000, radius / min(w, h) * 100000))}")
-    if border:
-        pic.line.color.rgb = rgb(border)
-        pic.line.width = Pt(1)
-    if shade:
-        shadow(pic, 22000, 304800, 63500)
-    return pic
-
-
-def diagram(slide, path, x, y, w, h, pad=0.12):
-    """A diagram scaled to fit inside a white rounded frame, never cropped."""
-    box(slide, x, y, w, h, WHITE, LINE, 0.16)
-    iw, ih = Image.open(path).size
-    aw, ah = w - 2 * pad, h - 2 * pad
-    scale = min(aw / iw, ah / ih)
-    pw, ph = iw * scale, ih * scale
-    return slide.shapes.add_picture(path, Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), Inches(pw), Inches(ph))
-
-
-def icon(slide, name, x, y, size=0.55, style="dark"):
-    return slide.shapes.add_picture(f"{ICONS}{style}-{name}.png", Inches(x), Inches(y), Inches(size), Inches(size))
-
-
-def pill(slide, x, y, label, fill=MIST, color=SAGE7, size=13, w=None, line=None, h=0.42, font=BODY):
-    w = w or (len(label) * size * 0.0082 + 0.5)
-    b = box(slide, x, y, w, h, fill, line, radius=h / 2)
-    tf = b.text_frame
-    tf.margin_left = tf.margin_right = Inches(0.12)
-    tf.margin_top = tf.margin_bottom = 0
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    p = tf.paragraphs[0]
-    p.alignment = PP_ALIGN.CENTER
-    r = p.add_run()
-    r.text = label
-    r.font.name, r.font.size, r.font.color.rgb, r.font.bold = font, Pt(size), rgb(color), True
-    return w
-
-
-def code(slide, x, y, w, h, lines, size=12.5, fill=SAGE9):
-    box(slide, x, y, w, h, fill, radius=0.16)
-    paras = []
-    for ln in lines:
-        col = "9FB29F" if ln.strip().startswith(("//", "/**", "*", "<%--")) else "EEF1EC"
-        paras.append([(ln if ln else " ", {"color": col})])
-    text(slide, x + 0.3, y + 0.25, w - 0.6, h - 0.4, paras, size=size, font=MONO, spacing=1.12)
-
-
-def number(slide, x, y, n, fill=SAGE6, size=0.5):
-    box(slide, x, y, size, size, fill, radius=size / 2)
-    text(slide, x, y + size * 0.14, size, size * 0.7, str(n), 15 if size >= 0.5 else 13, WHITE, bold=True,
-         align=PP_ALIGN.CENTER)
-
-
-def check_row(slide, x, y, w, label, size=14, color=INK, style="light", ic="check"):
-    icon(slide, ic, x, y + 0.02, 0.28, style)
-    text(slide, x + 0.4, y, w - 0.4, 0.35, label, size, color)
-
-
-def slide_base(n, eyebrow, title, lede=None, dark=False):
-    """A slide with its syllabus label ("02 · FRONTEND · HTML & CSS"), title, one-line lede,
-    a small footer with the speaker's name and the slide number, and the speaker notes."""
-    s = prs.slides.add_slide(BLANK)
-    background(s, SAGE9 if dark else IVORY)
-    if eyebrow:
-        text(s, 0.6, 0.4, W - 1.2, 0.3, eyebrow, 12, SAGE7, bold=True, spc=120, name="Section")
-    if title:
-        text(s, 0.6, 0.7, W - 1.2, 0.7, title, 32, WHITE if dark else INK, HEAD, True, name="Title")
-    if lede:
-        text(s, 0.6, 1.36, W - 1.2, 0.45, lede, 15.5, "C9D1CA" if dark else MUTED, name="Lede")
+def speaker_notes(slide, n):
     speaker = SLIDES[n - 1][1]
-    if not dark:
-        text(s, 0.6, 7.05, 6, 0.3, f"Sagewood   {speaker}", 10, "8A948C")
-        text(s, W - 3.6, 7.05, 3.0, 0.3, f"{n} / {len(SLIDES)}", 10, "8A948C", align=PP_ALIGN.RIGHT)
-    notes = f"{speaker}: {SLIDES[n - 1][3]}"
+    s = f"{speaker}: {SLIDES[n - 1][3]}"
     if n in HANDOFFS:
-        notes += f"\n{speaker}: {HANDOFFS[n]}"
-    s.notes_slide.notes_text_frame.text = notes
+        s += f"\n{speaker}: {HANDOFFS[n]}"
+    notes(slide, s)
+
+
+def page(n, label, title, lede=None):
+    s = deck.slide()
+    title_block(s, label, title, lede)
+    speaker_notes(s, n)
     return s
+
+
+def card(s, x, y, w, h, fill=SURFACE, line_=None, radius=0.06, shade=True):
+    return rect(s, x, y, w, h, fill=fill, line=line_, radius=min(0.5, radius), shadow_=shade, shalpha=14)
+
+
+def stat_row(s, x, y, w, h, big, label, sub=None, big_col=SAND):
+    card(s, x, y, w, h)
+    text(s, x + 0.22, y, 1.05, h, big, 24, big_col, True, anchor=MSO_ANCHOR.MIDDLE)
+    if sub:
+        text(s, x + 1.3, y + h / 2 - 0.3, w - 1.45, 0.3, label, 13, TEXT, True, font=MONO)
+        text(s, x + 1.3, y + h / 2 + 0.02, w - 1.45, 0.3, sub, 10.5, MUTED)
+    else:
+        text(s, x + 1.3, y, w - 1.45, h, label, 13, TEXT, True, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def icon_row(s, x, y, w, ic, head, body, fill=SAGE_SOFT, icol=SAGE_DK, d=0.55):
+    icon_chip(s, ic, x, y, d, fill, icol)
+    text(s, x + d + 0.22, y - 0.02, w - d - 0.22, 0.3, head, 14, TEXT, True)
+    text(s, x + d + 0.22, y + 0.29, w - d - 0.22, 0.5, body, 11, MUTED, spacing=1.05)
+
+
+def centered_chips(s, y, labels, size=11, gap=0.12, **kw):
+    ws = [chip_w(t, size) for t in labels]
+    x = (W - sum(ws) - gap * (len(ws) - 1)) / 2
+    for t, w in zip(labels, ws):
+        chip(s, x, y, t, size=size, w=w, **kw)
+        x += w + gap
 
 
 # =============================================================== ATHARV: opening and the project
 
 # ---------------------------------------------------------------- 1. title
-s = slide_base(1, None, None, dark=True)
-picture(s, IMAGES + "hero.jpg", 6.85, 0.55, 5.9, 6.4, radius=0.32, focus=0.55)
-icon(s, "leaf", 0.7, 0.72, 0.56, "light")
-text(s, 1.42, 0.78, 4, 0.5, "Sagewood", 24, WHITE, HEAD, True)
-text(s, 0.7, 1.75, 5.9, 0.3, "JAVA PROGRAMMING  ·  SEMESTER 3  ·  FINAL EVALUATION", 11.5, "9AA79D", bold=True, spc=100)
-text(s, 0.7, 2.2, 5.9, 1.9, "Hotel Room Booking System", 44, IVORY, HEAD, True, spacing=0.95)
-text(s, 0.7, 3.95, 5.7, 0.9, "A ten-room hill retreat that guests book online and the front desk runs from one dashboard.",
-     18, "C9D1CA", spacing=1.15)
-cx = 0.7
-for label in ["HTML5 + CSS3", "Core Java", "JDBC", "MySQL"]:
-    cx += pill(s, cx, 5.0, label, "34413A", "DCE4DC", 12.5) + 0.12
-text(s, 0.7, 5.95, 6, 0.3, "SUBMITTED BY", 11, "9AA79D", bold=True, spc=100)
-text(s, 0.7, 6.28, 6, 0.4, "   ·   ".join(TEAM), 17, WHITE, bold=True)
+s = deck.slide(dark=True)
+speaker_notes(s, 1)
+s.shapes.add_picture(LEAF, Inches(0.7), Inches(0.62), Inches(0.46), Inches(0.46))
+text(s, 1.3, 0.64, 4, 0.45, "Sagewood", 20, CREAM, True, anchor=MSO_ANCHOR.MIDDLE)
+eyebrow(s, 0.72, 1.55, "Java Programming  ·  Semester 3  ·  Final evaluation", SAND_LT, 11)
+tb, tf = _box(s, 0.7, 1.98, 6.0, 1.6, MSO_ANCHOR.TOP)
+p = tf.paragraphs[0]
+p.line_spacing = 0.95
+_runs(p, [("Hotel Room", 42, CREAM, True)])
+p = tf.add_paragraph()
+p.line_spacing = 0.95
+_runs(p, [("Booking", 42, SAND_LT, True), (" System", 42, CREAM, True)])
+text(s, 0.7, 3.6, 5.6, 0.75, "A ten-room hill retreat that guests book online and the front desk runs from one dashboard.",
+     15, "C9D1CA", spacing=1.15)
+x = 0.7
+for t in ["HTML5 + CSS3", "Core Java", "Servlets", "JDBC", "MySQL"]:
+    x = chip(s, x, 4.55, t, fill=None, tc=CREAM, size=11, line="9AAA9F") + 0.12
+eyebrow(s, 0.72, 5.5, "Submitted by", SAND_LT, 10)
+text(s, 0.7, 5.85, 6, 0.35, "   ·   ".join(TEAM), 14, CREAM, True)
+browser(s, SHOTS + "01-home.jpg", 6.85, 1.15, 5.86, 4.55, "localhost:8081/hotel/", dark=True)
+text(s, 6.85, 5.85, 5.86, 0.3, "The Sagewood home page, served by Tomcat from our Java servlets", 10.5, MUTED_D,
+     italic=True)
 
 # ---------------------------------------------------------------- 2. the problem
-s = slide_base(2, "01  ·  THE PROBLEM", "Small hotels still run on a register and a phone",
-               "What goes wrong when every booking lives on paper")
-cards = [("calendar", "Double bookings", "Two guests are promised the same room for the same night."),
-         ("rupee", "Wrong bills", "Nights and GST are worked out by hand, so 5% and 18% get mixed up."),
+s = page(2, "01 · The problem", "Small hotels still run on a register and a phone",
+         "What goes wrong when every booking lives on paper")
+probs = [("users", "Double bookings", "Two guests are promised the same room for the same night."),
+         ("percent", "Wrong bills", "Nights and GST worked out by hand, so 5% and 18% get mixed up."),
          ("search", "No view of free rooms", "Every question about availability is a phone call to the desk."),
-         ("list", "No history, no reports", "Past stays and earnings sit in a notebook, not in a database.")]
-for i, (ic, head, body) in enumerate(cards):
-    x, y = 0.6 + (i % 2) * 3.75, 2.05 + (i // 2) * 2.45
-    box(s, x, y, 3.55, 2.25, SURFACE, LINE, 0.2, shade=True)
-    icon(s, ic, x + 0.3, y + 0.3, 0.6, "dark")
-    text(s, x + 0.3, y + 1.05, 3.0, 0.4, head, 18, INK, bold=True)
-    text(s, x + 0.3, y + 1.45, 3.0, 0.75, body, 14, MUTED, spacing=1.12)
-picture(s, IMAGES + "lounge.jpg", 8.3, 2.05, 4.43, 4.7, radius=0.28, focus=0.45)
+         ("bar-chart-2", "No history, no reports", "Past stays and earnings sit in a notebook, not a database.")]
+for i, (ic, head, body) in enumerate(probs):
+    x, y = 0.62 + (i % 2) * 3.85, 1.95 + (i // 2) * 1.68
+    card(s, x, y, 3.6, 1.48)
+    icon_chip(s, ic, x + 0.25, y + 0.26, 0.6, CLAY_SOFT, CLAY)
+    text(s, x + 1.05, y + 0.26, 2.4, 0.3, head, 15, TEXT, True)
+    text(s, x + 1.05, y + 0.62, 2.4, 0.75, body, 11.5, MUTED, spacing=1.08)
+picture(s, IMAGES + "lounge.jpg", 8.45, 1.95, 4.26, 3.16, focus_x=0.45, focus_y=0.5, radius=0.12)
+rect(s, 0.62, 5.45, 12.09, 0.78, fill=CLAY_SOFT, line="EBCFC6", radius=0.12)
+icon(s, "alert-triangle", 0.92, 5.62, 0.42, CLAY)
+rich(s, 1.55, 5.45, 11, 0.78, [("Four everyday problems.  ", 14, CLAY, True),
+                                ("Sagewood solves each one with Java Servlets, JDBC and a MySQL database.", 14, TEXT)],
+     anchor=MSO_ANCHOR.MIDDLE)
 
 # ---------------------------------------------------------------- 3. the brief's eight features
-s = slide_base(3, "01  ·  THE SOLUTION", "All eight features from the brief, each on its own page",
-               "The key features in the project description, and where to find them in Sagewood")
-feats = [("login", "Customer registration and login", "/register  /login", "Every field checked, password hashed"),
-         ("bed", "Display available hotel rooms", "/rooms", "Free rooms first, with photos and prices"),
+s = page(3, "01 · The solution", "All eight features from the brief, each on its own page",
+         "The key features in the project description, and where to find them in Sagewood")
+feats = [("user", "Customer registration and login", "/register  /login", "Every field checked, password hashed"),
+         ("grid", "Display available hotel rooms", "/rooms", "Free rooms first, with photos and prices"),
          ("search", "Search rooms by category", "/rooms?type=SUITE", "Single, Double, Deluxe or Suite"),
-         ("calendar", "Check room availability", "/room?no=401", "Pick any dates; taken nights are refused"),
-         ("check", "Book and cancel rooms", "/book  /cancel", "Guests can also change their dates"),
-         ("door", "Manage check-in and check-out", "/admin/check-in", "The front desk does it in one click"),
-         ("rupee", "Calculate booking charges", "/booking?id=1007", "Nights × rate, plus 5% or 18% GST"),
-         ("list", "View booking history", "/my-bookings", "Guests see theirs; the desk searches all")]
-cw, chh = (12.13 - 3 * 0.25) / 4, 2.32
+         ("calendar", "Check room availability", "/room?no=401", "Any dates; taken nights are refused"),
+         ("check-square", "Book and cancel rooms", "/book  /cancel", "Guests can also change their dates"),
+         ("clock", "Manage check-in and check-out", "/admin/check-in", "The front desk does it in one click"),
+         ("file-text", "Calculate booking charges", "/booking?id=1007", "Nights × rate, plus 5% or 18% GST"),
+         ("book-open", "View booking history", "/my-bookings", "Guests see theirs; the desk searches all")]
+cw = (12.09 - 3 * 0.25) / 4
 for i, (ic, head, url, body) in enumerate(feats):
-    x, y = 0.6 + (i % 4) * (cw + 0.25), 2.0 + (i // 4) * (chh + 0.18)
-    box(s, x, y, cw, chh, SURFACE, LINE, 0.2, shade=True)
-    icon(s, ic, x + 0.28, y + 0.26, 0.5, "dark")
-    text(s, x + cw - 0.75, y + 0.3, 0.5, 0.35, str(i + 1), 14, "A39E95", HEAD, True, align=PP_ALIGN.RIGHT)
-    text(s, x + 0.28, y + 0.86, cw - 0.5, 0.62, head, 15, INK, bold=True, spacing=1.0)
-    text(s, x + 0.28, y + 1.43, cw - 0.4, 0.3, url, 11.5, SAGE7, MONO, True)
-    text(s, x + 0.28, y + 1.71, cw - 0.45, 0.5, body, 12, MUTED, spacing=1.0)
+    x, y = 0.62 + (i % 4) * (cw + 0.25), 1.95 + (i // 4) * 2.42
+    card(s, x, y, cw, 2.24)
+    icon_chip(s, ic, x + 0.25, y + 0.25, 0.58, SAGE if i % 2 == 0 else SAND)
+    tg = f"[{i + 1}]"
+    chip(s, x + cw - 0.25 - chip_w(tg, 10.5, MONO), y + 0.3, tg, fill=SAND_SOFT, tc=SAND, size=10.5, font=MONO, h=0.28)
+    text(s, x + 0.25, y + 0.98, cw - 0.45, 0.5, head, 13.5, TEXT, True, spacing=1.0)
+    text(s, x + 0.25, y + 1.5, cw - 0.4, 0.25, url, 10.5, SAGE_DK, True, font=MONO)
+    text(s, x + 0.25, y + 1.78, cw - 0.45, 0.42, body, 11, MUTED, spacing=1.0)
 
-# ---------------------------------------------------------------- 4. from evaluation 1 to final
-s = slide_base(4, "01  ·  EVALUATION 1  →  FINAL", "From a terminal program to a website",
-               "Same hotel, same rules: what we kept from the first evaluation and what we replaced")
-box(s, 0.6, 2.0, 5.9, 3.3, TERM, radius=0.18, shade=True)
-for k, col in enumerate(["C8735F", "D6A955", "7FA27A"]):
-    dot = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(0.85 + k * 0.22), Inches(2.2), Inches(0.13), Inches(0.13))
-    dot.fill.solid(); dot.fill.fore_color.rgb = rgb(col); dot.line.fill.background(); dot.shadow.inherit = False
-text(s, 1.65, 2.15, 4.6, 0.25, "Terminal  —  java Main", 10.5, "8E9A90")
-term = ["$ java Main",
-        "   >> Loaded 4 saved booking(s) from bookings.txt",
-        "#  MAIN MENU",
-        "#  [1]  View all rooms",
-        "#  [2]  Check room availability",
-        "#  [3]  Book a room",
-        "#  [4]  Cancel a booking",
-        "#  [5]  View a bill",
-        "#  [6]  List all bookings     [7]  Reports",
-        "Enter your choice: 3"]
-text(s, 0.9, 2.55, 5.4, 2.7, [[(t, {"color": "9FB29F" if t.startswith(("$", "   >>")) else "E6EBE5"})] for t in term],
-     11, font=MONO, spacing=1.08)
-picture(s, SHOTS + "01-home.jpg", 6.83, 2.0, 5.9, 3.3, radius=0.18, border=LINE, shade=True, focus=0.0)
-text(s, 0.6, 5.38, 5.9, 0.3, [[("Evaluation 1:  ", {"bold": True, "color": INK}),
-                                ("a terminal menu, saved to bookings.txt", {})]], 12.5, MUTED)
-text(s, 6.83, 5.38, 5.9, 0.3, [[("Final:  ", {"bold": True, "color": INK}),
-                                 ("a website on Tomcat, saved in MySQL", {})]], 12.5, MUTED)
-box(s, 0.6, 5.82, 12.13, 1.05, SURFACE, LINE, 0.18)
-text(s, 0.85, 5.9, 5.5, 0.3, "Kept: the rules", 13, SAGE7, bold=True)
-text(s, 6.95, 5.9, 5.5, 0.3, "Changed: how it runs", 13, SAGE7, bold=True)
-kept = [("RoomType enum", 0.85, 0), ("Booking.overlaps()", 3.55, 0), ("BookingException", 0.85, 1),
-        ("Bill: nights × rate + GST", 3.55, 1)]
-for label, x, r in kept:
-    check_row(s, x, 6.22 + r * 0.29, 2.75, label, 12.5)
-changed = [("Scanner menu → 14 web pages", 6.95, 0), ("bookings.txt → MySQL", 9.85, 0),
-           ("10 files → 33 classes", 6.95, 1), ("1 user → guests + front desk", 9.85, 1)]
-for label, x, r in changed:
-    check_row(s, x, 6.22 + r * 0.29, 2.9, label, 12.5, ic="arrow")
+# ---------------------------------------------------------------- 4. evaluation 1 -> final
+s = page(4, "01 · Evaluation 1 → final", "From a terminal program to a website",
+         "Same hotel, same rules: what we kept from the first evaluation and what we replaced")
+menu = [[("$ ", C_COM), ("java Main", C_DEF)],
+        [("   >> Loaded 4 saved booking(s) from bookings.txt", C_COM)],
+        [("#  MAIN MENU", C_KEY)]]
+for n_, t in [(1, "View all rooms"), (2, "Check room availability"), (3, "Book a room"), (4, "Cancel a booking"),
+              (5, "View a bill"), (6, "List all bookings")]:
+    menu.append([("#  ", C_DEF), (f"[{n_}]", C_STR), (f"  {t}", C_DEF)])
+menu.append([("Enter your choice: ", C_DEF), ("3", C_STR)])
+bottom = code_panel(s, 0.62, 1.95, 5.75, menu, size=10.5, title="Terminal — java Main")
+browser(s, SHOTS + "01-home.jpg", 6.96, 1.95, 5.75, bottom - 1.95, "localhost:8081/hotel/")
+chevron(s, 6.5, (1.95 + bottom) / 2, 0.3, SAND)
+chip(s, 0.62, bottom + 0.15, "EVALUATION 1", fill=INK, tc=CREAM, size=10)
+text(s, 2.05, bottom + 0.15, 4.3, 0.34, "console app · bookings.txt · 10 files", 10.5, MUTED, font=MONO,
+     anchor=MSO_ANCHOR.MIDDLE)
+chip(s, 6.96, bottom + 0.15, "FINAL", fill=SAGE, tc="FFFFFF", size=10)
+text(s, 7.86, bottom + 0.15, 4.8, 0.34, "web app · MySQL · 33 classes · 14 pages", 10.5, MUTED, font=MONO,
+     anchor=MSO_ANCHOR.MIDDLE)
+y = bottom + 0.7
+card(s, 0.62, y, 5.75, 6.85 - y)
+text(s, 0.87, y + 0.18, 5, 0.3, "Kept: the rules", 13, TEXT, True)
+x = 0.87
+for t in ["RoomType", "overlaps()", "BookingException"]:
+    x = chip(s, x, y + 0.58, t, size=10.5, font=MONO) + 0.12
+chip(s, 0.87, y + 1.0, "nights × rate + GST", size=10.5, font=MONO)
+card(s, 6.96, y, 5.75, 6.85 - y)
+text(s, 7.21, y + 0.18, 5, 0.3, "Replaced: how it runs", 13, TEXT, True)
+swaps = [("Scanner menu", "14 JSP pages"), ("bookings.txt", "MySQL via JDBC"), ("10 files", "33 classes"),
+         ("1 user", "guests + front desk")]
+for i, (a, b) in enumerate(swaps):
+    xx, yy = 7.21 + (i % 2) * 2.75, y + 0.6 + (i // 2) * 0.42
+    rich(s, xx, yy, 2.7, 0.3, [(a, 11, MUTED, False, MONO), ("  →  ", 11, SAND, True), (b, 11, TEXT, True)])
 
 # ---------------------------------------------------------------- 5. tech stack
-s = slide_base(5, "01  ·  TECH STACK", "The brief's four layers, joined by Servlets",
-               "No Spring or other framework, as the brief suggests: a simple Servlet + JDBC + MySQL design")
-stack = [("globe", "Frontend: HTML5 + CSS3", "14 JSP pages, one stylesheet"),
-         ("leaf", "Backend: Core Java", "33 classes in 5 packages"),
-         ("grid", "Servlets on Tomcat 10.1", "16 servlets and 1 filter, @WebServlet"),
-         ("key", "Connectivity: JDBC", "MySQL Connector/J, PreparedStatement"),
-         ("list", "Database: MySQL 9", "3 tables, 2 foreign keys, CHECK rules")]
-for i, (ic, head, body) in enumerate(stack):
-    y = 2.05 + i * 0.93
-    icon(s, ic, 0.6, y, 0.55, "dark")
-    text(s, 1.35, y - 0.02, 3.7, 0.35, head, 15.5, INK, bold=True)
-    text(s, 1.35, y + 0.33, 3.7, 0.35, body, 13, MUTED)
-diagram(s, DIAG + "01-architecture.png", 5.25, 2.0, 7.48, 4.82)
+s = page(5, "02 · Tech stack", "The brief's stack, joined by Java Servlets",
+         "HTML and CSS, Core Java, JDBC and MySQL: a simple Servlet + JDBC design with no framework")
+cols = [("monitor", "Browser", SAGE, [("HTML5 + CSS3", "14 JSP pages, one stylesheet"),
+                                      ("JSP + JSTL", "c:forEach loops, c:out escaping"),
+                                      ("app.js (optional)", "the date calendar and animations")]),
+        ("server", "Tomcat 10.1", SAND, [("Java Servlets", "16 servlets and 1 filter"),
+                                         ("Core Java", "BookingService holds every rule"),
+                                         ("Maven + Cargo", "./start.sh builds and runs it")]),
+        ("database", "MySQL 9", SAGE_DK, [("JDBC", "MySQL Connector/J 9.7"),
+                                          ("PreparedStatement", "18 of them, no SQL injection"),
+                                          ("3 tables", "users, rooms, bookings")])]
+cw = (12.09 - 2 * 0.5) / 3
+for i, (ic, head, fill, rows) in enumerate(cols):
+    x = 0.62 + i * (cw + 0.5)
+    card(s, x, 1.95, cw, 3.95)
+    icon_chip(s, ic, x + 0.25, 2.2, 0.62, fill, shadow_=True)
+    text(s, x + 1.05, 2.2, cw - 1.2, 0.62, head, 17, TEXT, True, anchor=MSO_ANCHOR.MIDDLE)
+    line(s, x + 0.25, 3.05, x + cw - 0.25, 3.05, MIST, 1)
+    for j, (a, b) in enumerate(rows):
+        text(s, x + 0.25, 3.25 + j * 0.86, cw - 0.5, 0.3, a, 13.5, TEXT, True)
+        text(s, x + 0.25, 3.56 + j * 0.86, cw - 0.5, 0.3, b, 11, MUTED)
+    if i < 2:
+        chevron(s, x + cw + 0.13, 3.92, 0.24, SAND_LT)
+rect(s, 0.62, 6.12, 12.09, 0.66, fill=INK, radius=0.15)
+rich(s, 0.92, 6.12, 11.6, 0.66, [("One request, three layers   ", 13, CREAM, True),
+                                  ("the servlet reads it, JDBC asks MySQL, a JSP page sends back the HTML", 12.5,
+                                   MUTED_D)], anchor=MSO_ANCHOR.MIDDLE)
+
+# ---------------------------------------------------------------- 6. project structure
+s = page(6, "02 · Project structure", "33 classes in five packages, one job each",
+         "Core Java on the server, split the way the brief's layers are")
+card(s, 0.62, 1.95, 7.75, 4.85)
+tree(s, 0.95, 2.18, "src/main/java/com/hotel/", [
+    ("model/", "plain objects", True, [("Booking.java", "one stay + its bill", False),
+                                        ("Room.java", "number, type, price", False),
+                                        ("RoomType.java", "enum: 4 room types", False),
+                                        ("BookingStatus.java", "enum: 4 statuses", False)]),
+    ("dao/", "all the SQL", True, [("DBConnection.java", "opens connections", False),
+                                    ("BookingDAO.java", "bookings: CRUD + search", False)]),
+    ("service/", "the hotel's rules", True, [("BookingService.java", "book, cancel, check in/out", False),
+                                             ("BookingException.java", "our checked exception", False)]),
+    ("web/", "one servlet per page", True, [("BaseServlet.java", "parent of all 16 servlets", False),
+                                            ("AuthFilter.java", "login + front desk check", False)]),
+    ("util/", "helpers", True, [("Validator.java", "regex checks", False),
+                                ("PasswordUtil.java", "salted PBKDF2 hashes", False)])],
+     size=11, lh=1.24, w=7.3)
+stat_row(s, 8.7, 1.95, 4.01, 0.82, "33", ".java files", "2,429 lines of Java")
+stat_row(s, 8.7, 2.92, 4.01, 0.82, "14", "JSP pages", "+ 8 shared fragments")
+stat_row(s, 8.7, 3.89, 4.01, 0.82, "0", "frameworks", "no Spring, as the brief says")
+eyebrow(s, 8.72, 4.95, "To run it", SAND, 10)
+code_panel(s, 8.7, 5.28, 4.01, [[("$ ", C_COM), ("./start.sh", C_DEF)],
+                                [("  # Maven builds, Tomcat starts,", C_COM)],
+                                [("  # the browser opens the site", C_COM)]], size=10.5, title="Terminal")
 
 # =============================================================== ARSHPREET: frontend, servlets and Core Java
 
-# ---------------------------------------------------------------- 6. frontend: the brief's five parts
-s = slide_base(6, "02  ·  FRONTEND  ·  HTML & CSS", "Forms, a dashboard, tables, buttons and navigation",
-               "The five frontend parts the brief names, in plain HTML5 and one stylesheet")
-parts = [("edit", "Forms", "20 forms, 48 inputs, checked with required and pattern"),
-         ("grid", "Dashboard", "The front desk's room board, stats and revenue"),
-         ("list", "Tables", "All bookings, all rooms, and every bill"),
-         ("check", "Buttons", "Primary, secondary and danger, one style each"),
-         ("arrow", "Navigation", "A header for guests, a sidebar for the front desk")]
-for i, (ic, head, body) in enumerate(parts):
-    y = 2.05 + i * 0.84
-    icon(s, ic, 0.6, y, 0.5, "dark")
-    text(s, 1.3, y - 0.03, 3.9, 0.35, head, 15.5, INK, bold=True)
-    text(s, 1.3, y + 0.3, 3.95, 0.4, body, 12.5, MUTED)
-text(s, 0.6, 6.32, 4.7, 0.5, "style.css: 55 Flexbox and 43 Grid rules, 5 media queries, 37 colour variables",
-     12, SAGE7, bold=True, spacing=1.05)
-shots = [(SHOTS + "10-admin-dashboard.jpg", 5.55, 2.0, 7.18, 2.9, "Dashboard"),
-         (SHOTS + "08-login.jpg", 5.55, 5.08, 3.49, 1.72, "Form"),
-         (SHOTS + "11-admin-bookings.jpg", 9.24, 5.08, 3.49, 1.72, "Table")]
-for path, x, y, w, h, label in shots:
-    picture(s, path, x, y, w, h, radius=0.16, border=LINE, shade=True, focus=0.0)
-    pill(s, x + 0.15, y + 0.15, label, SAGE9, WHITE, 10.5, h=0.3)
+# ---------------------------------------------------------------- 7. frontend: HTML
+s = page(7, "03 · Frontend · HTML5", "Forms, a dashboard, tables, buttons and navigation",
+         "The five frontend parts the brief names, counted in our 14 JSP pages")
+browser(s, SHOTS + "10-admin-dashboard.jpg", 0.62, 1.95, 7.0, 4.15, "localhost:8081/hotel/admin")
+tag(s, 6.25, 2.5, "admin.jsp")
+x = chip(s, 0.62, 6.35, "required", size=10.5, font=MONO) + 0.1
+x = chip(s, x, 6.35, 'pattern="[6-9][0-9]{9}"', size=10.5, font=MONO) + 0.15
+text(s, x, 6.35, 3.5, 0.34, "in the browser first, then Validator.java", 11, MUTED, anchor=MSO_ANCHOR.MIDDLE)
+html = [("20", "<form>", "login, register, booking, rooms, filters"),
+        ("48", "<input>", "25 required, 26 with a pattern"),
+        ("6", "<table>", "bookings, rooms, bills, the dashboard"),
+        ("26", "<button>", "primary, secondary and danger styles"),
+        ("4", "<nav>", "guest header, desk sidebar, filter tabs")]
+for i, (big, tg, desc) in enumerate(html):
+    stat_row(s, 7.95, 1.95 + i * 0.97, 4.76, 0.84, big, tg, desc)
 
-# ---------------------------------------------------------------- 7. design on every screen
-s = slide_base(7, "02  ·  FRONTEND  ·  RESPONSIVE DESIGN", "A calm hotel website, on every screen",
-               "The palette, type and components behind the redesign")
-sw = [("Sage", "6B7F6E"), ("Moss", "A7B8A7"), ("Mist", "D9E1D9"), ("Ivory", "F4EFE8"), ("Sand", "C9BDAF")]
-for i, (nm, hx) in enumerate(sw):
-    x = 0.6 + i * 0.92
-    c = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(2.05), Inches(0.72), Inches(0.72))
-    c.fill.solid(); c.fill.fore_color.rgb = rgb(hx); c.line.color.rgb = rgb("CFC6BA"); c.line.width = Pt(0.75)
-    c.shadow.inherit = False
-    text(s, x - 0.1, 2.85, 0.92, 0.3, nm, 12, INK, bold=True, align=PP_ALIGN.CENTER)
-    text(s, x - 0.1, 3.1, 0.92, 0.3, "#" + hx, 10, MUTED, align=PP_ALIGN.CENTER)
-box(s, 0.6, 3.6, 4.5, 1.15, SURFACE, LINE, 0.18)
-text(s, 0.85, 3.72, 1.2, 0.9, "Aa", 40, INK, HEAD, True)
-text(s, 2.1, 3.8, 2.9, 0.9, [[("Figtree", {"bold": True, "size": 15})], "for all text",
-                             [("Instrument Serif", {"bold": True, "size": 15})], "for headings"], 12, MUTED, spacing=1.0)
-feats = ["Real room photos and the full price with GST", "A two-month date calendar (optional script)",
-         "A sidebar dashboard for the front desk", "Phone, tablet and desktop: 5 media queries"]
-for i, f in enumerate(feats):
-    check_row(s, 0.6, 5.0 + i * 0.44, 4.7, f, 14)
-picture(s, SHOTS + "04-room.jpg", 5.55, 2.0, 7.18, 4.49, radius=0.18, border=LINE, shade=True, focus=0.0)
-picture(s, SHOTS + "15-mobile-room.jpg", 11.15, 3.35, 1.85, 3.5, radius=0.2, border="BFB6AA", shade=True, focus=0.25)
+# ---------------------------------------------------------------- 8. frontend: CSS
+s = page(8, "03 · Frontend · CSS3", "One stylesheet, every screen",
+         "css/style.css: 849 lines written by hand, with the sage palette as CSS variables")
+bottom = code_panel(s, 0.62, 1.95, 5.75, [
+    ":root {",
+    "  --sage:  #6B7F6E;   --moss:  #A7B8A7;",
+    "  --mist:  #D9E1D9;   --ivory: #F4EFE8;",
+    "  --sand:  #C9BDAF;",
+    "}",
+    ".room-grid { display: grid;",
+    "  grid-template-columns: repeat(3, 1fr); }",
+    "@media (max-width: 640px) {",
+    "  .room-grid { grid-template-columns: 1fr; } }"], size=10.5, title="css/style.css (trimmed)")
+for i, hx in enumerate(["6B7F6E", "A7B8A7", "D9E1D9", "F4EFE8", "C9BDAF"]):
+    oval(s, 4.35 + i * 0.36, 2.12, 0.26, hx, line="8E9A90")
+text(s, 0.62, bottom + 0.2, 5, 0.3, "Counted in style.css", 12, TEXT, True)
+bars = [("display:flex", 55), ("display:grid", 43), ("transition", 34), ("@keyframes", 25), ("var(--…)", 409),
+        ("@media", 5)]
+for i, (lab, n_) in enumerate(bars):
+    xx, yy = 0.62 + (i % 2) * 2.95, bottom + 0.6 + (i // 2) * 0.36
+    text(s, xx, yy, 1.3, 0.25, lab, 10, TEXT, font=MONO, anchor=MSO_ANCHOR.MIDDLE)
+    rect(s, xx + 1.3, yy + 0.07, 1.05, 0.12, fill=SAGE_SOFT, radius=0.5)
+    rect(s, xx + 1.3, yy + 0.07, max(0.06, 1.05 * min(1, n_ / 60)), 0.12, fill=SAGE if i % 2 == 0 else SAND,
+         radius=0.5)
+    text(s, xx + 2.42, yy, 0.5, 0.25, str(n_), 10, MUTED, anchor=MSO_ANCHOR.MIDDLE)
+browser(s, SHOTS + "04-room.jpg", 6.72, 1.95, 5.99, 3.95, "localhost:8081/hotel/room?no=401")
+rect(s, 11.0, 3.2, 1.7, 3.45, fill=SURFACE, radius=0.1, shadow_=True, shalpha=26)
+picture(s, SHOTS + "15-mobile-room.jpg", 11.06, 3.26, 1.58, 3.33, focus_y=0.2, radius=0.1)
+tag(s, 7.55, 6.27, "@media (max-width: 640px)")
+text(s, 6.72, 6.65, 4.2, 0.3, "app.js is optional: the calendar and motion only", 10.5, MUTED, italic=True)
 
-# ---------------------------------------------------------------- 8. servlets and JSP
-s = slide_base(8, "03  ·  SERVLETS & JSP", "From a click to a page",
-               "The brief's suggested design: a Servlet takes the browser's request, a JSP page sends back HTML")
-code(s, 0.6, 2.0, 7.0, 2.85, [
-    "// web/RoomsServlet.java (trimmed)",
+# ---------------------------------------------------------------- 9. servlets and JSP
+s = page(9, "04 · Servlets & JSP", "From a click to a page",
+         "The brief's design: a Servlet takes the browser's request, a JSP page sends back the HTML")
+flow(s, [("monitor", "Browser", "GET /rooms"), ("shield", "AuthFilter", "doFilter()"),
+         ("server", "RoomsServlet", "doGet()"), ("database", "RoomDAO", "findAll()"),
+         ("file-text", "rooms.jsp", "<c:forEach>")], 0.9, 1.95, 11.5)
+code_panel(s, 0.62, 3.6, 6.95, [
     "@WebServlet(\"/rooms\")",
     "public class RoomsServlet extends BaseServlet {",
     "  protected void doGet(HttpServletRequest req, ...) {",
     "    LocalDate in = dateParam(req, \"checkIn\", today);",
     "    List<Room> rooms = roomDAO.findAll();",
     "    req.setAttribute(\"rooms\", rooms);",
-    "    show(req, resp, \"rooms\");   // forward to rooms.jsp",
-    "  }"], size=11.5)
-code(s, 0.6, 5.02, 7.0, 1.8, [
-    "<%-- WEB-INF/views/rooms.jsp (trimmed) --%>",
+    "    show(req, resp, \"rooms\");  // forwards to rooms.jsp",
+    "  }",
+    "}"], size=10.5, title="web/RoomsServlet.java (trimmed)")
+code_panel(s, 7.85, 3.6, 4.86, [
     "<c:forEach items=\"${rooms}\" var=\"r\">",
-    "  <article class=\"room-card\">Room ${r.number}</article>",
-    "</c:forEach>"], size=11.5)
-flow = [("Browser", "GET /hotel/rooms?checkIn=…"),
-        ("AuthFilter", "logged in? front desk? (private pages)"),
-        ("RoomsServlet", "reads the request, calls the DAO"),
-        ("RoomDAO and MySQL", "JDBC hands back a List<Room>"),
-        ("rooms.jsp", "a JSTL loop writes the HTML")]
-for i, (head, body) in enumerate(flow):
-    y = 2.05 + i * 0.8
-    number(s, 7.95, y, i + 1)
-    text(s, 8.65, y - 0.02, 4.1, 0.35, head, 15.5, INK, bold=True)
-    text(s, 8.65, y + 0.31, 4.1, 0.35, body, 13, MUTED)
-box(s, 7.95, 6.12, 4.78, 0.7, MIST, radius=0.16)
-text(s, 8.15, 6.12, 4.4, 0.7, "16 servlets, 1 filter, 14 JSP pages, 22 c:forEach loops", 13, SAGE7, bold=True,
-     anchor=MSO_ANCHOR.MIDDLE)
+    "  <article>Room ${r.number}</article>",
+    "</c:forEach>"], size=10.5, title="WEB-INF/views/rooms.jsp")
+rect(s, 7.85, 5.25, 4.86, 1.4, fill=SAGE_SOFT, radius=0.08)
+for i, (big, lab) in enumerate([("16", "servlets"), ("1", "filter"), ("14", "JSP pages"), ("22", "c:forEach")]):
+    xx = 7.85 + i * 1.215
+    text(s, xx, 5.42, 1.215, 0.5, big, 22, SAGE_DK, True, align=PP_ALIGN.CENTER)
+    text(s, xx, 5.98, 1.215, 0.4, lab, 10.5, MUTED, font=MONO, align=PP_ALIGN.CENTER)
 
-# ---------------------------------------------------------------- 9. classes and packages
-s = slide_base(9, "04  ·  CORE JAVA  ·  CLASSES & OBJECTS", "33 classes in five packages, one job each",
-               "How the classes work together")
-pk = [("model", "Room, Booking, User and the two enums: plain objects"),
-      ("dao", "All the SQL. RoomDAO, BookingDAO, UserDAO, DBConnection"),
-      ("service", "The hotel's rules: BookingService, Report, BookingException"),
-      ("web", "One servlet per page, BaseServlet, AuthFilter"),
-      ("util", "Validator (regex checks) and PasswordUtil (hashing)")]
-for i, (name, desc) in enumerate(pk):
-    y = 2.05 + i * 0.95
-    box(s, 0.6, y, 4.3, 0.8, SURFACE, LINE, 0.16)
-    text(s, 0.85, y + 0.13, 1.2, 0.4, name, 16, SAGE7, MONO, True)
-    text(s, 2.0, y + 0.1, 2.75, 0.62, desc, 12.5, INK, spacing=1.05, anchor=MSO_ANCHOR.MIDDLE)
-diagram(s, DIAG + "03-uml.png", 5.25, 2.0, 7.48, 4.82)
+# ---------------------------------------------------------------- 10. how the classes work together
+s = page(10, "05 · Core Java · Classes", "How the classes work together",
+         "One booking request, class by class: each class has one job")
 
-# ---------------------------------------------------------------- 10. OOP
-s = slide_base(10, "04  ·  CORE JAVA  ·  OOP", "The OOP ideas from class, in our code",
-               "Every idea below is in a file you can open during the viva")
-ideas = [("key", "Encapsulation", "Booking's fields are private; other classes use getters. The bill is worked out inside the class."),
-         ("grid", "Inheritance", "16 servlets extend BaseServlet, which extends HttpServlet. BookingException extends Exception."),
-         ("login", "Interface", "AuthFilter implements Filter: Tomcat calls its doFilter() before every private page."),
-         ("list", "Enums and nested classes", "RoomType knows its photos, BookingStatus knows holdsRoom(). Room.Amenity is nested.")]
-for i, (ic, head, body) in enumerate(ideas):
-    x, y = 0.6 + (i % 2) * 3.45, 2.05 + (i // 2) * 2.45
-    box(s, x, y, 3.25, 2.25, SURFACE, LINE, 0.2, shade=True)
-    icon(s, ic, x + 0.28, y + 0.28, 0.55, "dark")
-    text(s, x + 0.28, y + 0.98, 2.8, 0.4, head, 17, INK, bold=True)
-    text(s, x + 0.28, y + 1.36, 2.8, 0.85, body, 12.5, MUTED, spacing=1.1)
-code(s, 7.6, 2.05, 5.13, 4.7, [
-    "// model/BookingStatus.java",
-    "public enum BookingStatus {",
-    "    BOOKED(\"Confirmed\"),",
-    "    CHECKED_IN(\"Checked in\"),",
-    "    CHECKED_OUT(\"Checked out\"),",
-    "    CANCELLED(\"Cancelled\");",
+
+def cls(x, y, w, h, name, desc, fill=SURFACE, line_=MIST, dark=False):
+    rect(s, x, y, w, h, fill=fill, line=line_, radius=0.08, shadow_=True, shalpha=14)
+    text(s, x, y + h / 2 - 0.3, w, 0.3, name, 13, CREAM if dark else TEXT, True, font=MONO, align=PP_ALIGN.CENTER)
+    text(s, x, y + h / 2 + 0.02, w, 0.3, desc, 10, MUTED_D if dark else MUTED, align=PP_ALIGN.CENTER)
+
+
+def call(x1, y1, x2, y2, label=None, lx=None, ly=None, color=SAND, w=1.4):
+    line(s, x1, y1, x2, y2, color, 1.5, head=True)
+    if label:
+        text(s, lx, ly, w, 0.25, label, 9.5, color, font=MONO, align=PP_ALIGN.CENTER)
+
+
+row_y, row_h = 3.15, 0.9
+cy = row_y + row_h / 2
+A, B, C, D, M = (0.62, 1.8), (3.19, 2.0), (5.96, 2.3), (9.03, 1.9), (11.7, 1.01)   # (x, width)
+cls(A[0], row_y, A[1], row_h, "AuthFilter", "logged in? desk?")
+cls(B[0], row_y, B[1], row_h, "BookServlet", "reads the form", INK, None, True)
+cls(C[0], row_y, C[1], row_h, "BookingService", "the rules")
+cls(D[0], row_y, D[1], row_h, "BookingDAO", "the SQL")
+can = s.shapes.add_shape(MSO_SHAPE.CAN, Inches(M[0]), Inches(row_y - 0.1), Inches(M[1]), Inches(1.1))
+can.fill.solid(); can.fill.fore_color.rgb = rgb(SAND_SOFT); can.line.color.rgb = rgb(SAND); can.shadow.inherit = False
+text(s, M[0], row_y + 0.35, M[1], 0.3, "MySQL", 11, SAND, True, font=MONO, align=PP_ALIGN.CENTER)
+for (x1, w1), (x2, _), lab in [(A, B, "doFilter"), (B, C, "book()"), (C, D, "insert()"), (D, M, "JDBC")]:
+    call(x1 + w1, cy, x2, cy, lab, x1 + w1, cy - 0.3, w=x2 - x1 - w1)
+bx = B[0] + B[1] / 2
+cls(B[0], 1.95, B[1], 0.62, "BaseServlet", "extends HttpServlet", SAGE_SOFT, SAGE_LT)
+line(s, bx, row_y, bx, 2.57, SAGE, 1.5, head=True)
+text(s, bx + 0.1, 2.68, 1.2, 0.25, "extends", 9.5, SAGE, font=MONO)
+text(s, B[0] + B[1] + 0.2, 2.03, 3.4, 0.45, "all 16 servlets extend it:\nshow(), redirect(), flash()", 10, MUTED,
+     spacing=1.05)
+cls(B[0], 4.62, B[1], 0.7, "Validator", "regex checks")
+line(s, bx, row_y + row_h, bx, 4.62, SAND, 1.5, head=True)
+text(s, 1.55, 4.2, bx - 1.65, 0.25, "isValidPhone()", 9.5, SAND, font=MONO, align=PP_ALIGN.RIGHT)
+ex = C[0] + C[1] / 2
+cls(C[0], 4.62, C[1], 0.7, "BookingException", "a rule was broken", CLAY_SOFT, CLAY)
+call(ex, row_y + row_h, ex, 4.62, "throws", ex + 0.08, 4.2, CLAY, w=0.8)
+line(s, C[0], 4.97, B[0] + B[1], row_y + row_h, CLAY, 1.5, head=True, dash="dash")
+text(s, B[0] + B[1] + 0.05, 5.0, 0.72, 0.45, "caught,\nshown", 9.5, CLAY, font=MONO, spacing=1.0)
+rect(s, B[0], 5.72, D[0] + D[1] - B[0], 1.08, fill=SURFACE, line=SAGE_LT, radius=0.08, dash="dash")
+text(s, B[0] + 0.23, 5.84, 7.4, 0.3, "model/  plain objects passed between every layer", 11.5, SAGE_DK, True, font=MONO)
+x = B[0] + 0.23
+for t in ["Booking", "Room", "User", "RoomType", "BookingStatus"]:
+    x = chip(s, x, 6.27, t, size=10.5, font=MONO) + 0.12
+text(s, 11.15, 5.8, 1.6, 0.9, "sand: calls\nclay: errors\ngreen: extends", 10, MUTED, font=MONO, spacing=1.2)
+
+# ---------------------------------------------------------------- 11. OOP
+s = page(11, "05 · Core Java · OOP", "The OOP ideas from class, in our code",
+         "Every idea below is in a file you can open during the viva")
+code_panel(s, 0.62, 1.95, 6.6, [
+    "public class Booking {",
+    "    private int id;",
+    "    private final Room room;           // set once",
+    "    private final LocalDate checkIn;",
+    "    private BookingStatus status = BookingStatus.BOOKED;",
     "",
-    "    // only these two hold the room",
-    "    public boolean holdsRoom() {",
-    "        return this == BOOKED",
-    "            || this == CHECKED_IN;",
+    "    public long getNights() {",
+    "        return ChronoUnit.DAYS.between(checkIn, checkOut);",
     "    }",
     "}",
     "",
-    "class BaseServlet extends HttpServlet",
-    "class AuthFilter implements Filter",
-    "class BookingException extends Exception"], size=11.5)
+    "public enum BookingStatus {",
+    "    BOOKED(\"Confirmed\"), CHECKED_IN(\"Checked in\"), ...;",
+    "    public boolean holdsRoom() {",
+    "        return this == BOOKED || this == CHECKED_IN;",
+    "    }",
+    "}"], size=10.5, title="model/Booking.java  ·  model/BookingStatus.java (trimmed)")
+oop = [("lock", "Encapsulation", "Private fields with getters; the bill is worked out inside Booking"),
+       ("layers", "Inheritance", "16 servlets extend BaseServlet, which extends HttpServlet"),
+       ("git-branch", "Interface", "AuthFilter implements Filter; Tomcat calls its doFilter()"),
+       ("hash", "Enums with methods", "RoomType and BookingStatus carry labels and methods"),
+       ("alert-triangle", "Custom exception", "BookingException extends Exception, so callers must catch it")]
+for i, (ic, head, body) in enumerate(oop):
+    icon_row(s, 7.6, 2.0 + i * 0.92, 5.11, ic, head, body)
 
-# ---------------------------------------------------------------- 11. DSA and validation
-s = slide_base(11, "05  ·  CORE JAVA  ·  DSA & VALIDATION", "Collections, streams and regex checks",
-               "The brief's DSA and validation, done with the Java Collections Framework")
-ds = [("List<Room>", "Rooms and bookings in order, sorted with a Comparator"),
-      ("Set<Integer>", "The rooms taken on your dates: contains() is instant"),
-      ("EnumMap<RoomType, …>", "Rooms grouped by type, in the enum's order")]
-for i, (name, desc) in enumerate(ds):
-    y = 2.0 + i * 1.08
-    box(s, 0.6, y, 5.0, 0.93, SURFACE, LINE, 0.16)
-    text(s, 0.85, y + 0.14, 4.6, 0.32, name, 14.5, SAGE7, MONO, True)
-    text(s, 0.85, y + 0.5, 4.6, 0.35, desc, 12.5, INK)
-box(s, 0.6, 5.3, 5.0, 1.5, SAGE9, radius=0.18)
-counts = [("49", "List types"), ("28", "Map types"), ("19", "streams"), ("12", "Comparators")]
-for i, (big, lab) in enumerate(counts):
-    x = 0.6 + i * 1.25
-    text(s, x, 5.45, 1.25, 0.65, big, 30, IVORY, HEAD, True, align=PP_ALIGN.CENTER)
-    text(s, x, 6.15, 1.25, 0.5, lab, 11.5, "B5C2B7", align=PP_ALIGN.CENTER)
-code(s, 5.95, 2.0, 6.78, 3.0, [
-    "// web/RoomsServlet.java: free rooms first",
+# ---------------------------------------------------------------- 12. DSA and validation
+s = page(12, "05 · Core Java · DSA & validation", "Collections, streams and regex checks",
+         "The brief's DSA and validation, done with the Java Collections Framework")
+text(s, 0.62, 1.95, 5.9, 0.3, "List<Room>", 15, SAGE_DK, True, font=MONO)
+text(s, 0.62, 2.3, 5.9, 0.3, "Free rooms first, then by number: sorted with a Comparator", 11.5, MUTED)
+code_panel(s, 0.62, 2.72, 5.9, [
     "rooms.sort(Comparator",
     "    .comparing((Room r) -> taken.contains(r.getNumber()))",
-    "    .thenComparing(Room::getNumber));",
-    "",
-    "// web/HomeServlet.java: rooms grouped by type",
+    "    .thenComparing(Room::getNumber));"], size=10.5, title="web/RoomsServlet.java", h=1.55)
+text(s, 6.81, 1.95, 5.9, 0.3, "EnumMap<RoomType, List<Room>>", 15, SAGE_DK, True, font=MONO)
+text(s, 6.81, 2.3, 5.9, 0.3, "Rooms grouped by type, in the enum's order: a stream", 11.5, MUTED)
+code_panel(s, 6.81, 2.72, 5.9, [
     "Map<RoomType, List<Room>> byType = rooms.stream()",
     "    .collect(Collectors.groupingBy(Room::getType,",
     "        () -> new EnumMap<>(RoomType.class),",
-    "        Collectors.toList()));"], size=11)
-box(s, 5.95, 5.2, 6.78, 1.6, WHITE, LINE, 0.18)
-text(s, 6.2, 5.3, 6.3, 0.3, "util/Validator.java: the server checks every field again", 13, INK, bold=True)
-regex = [("phone", "[6-9][0-9]{9}"), ("email", "[^@\\s]+@[^@\\s]+\\.[^@\\s]+"), ("ID proof", "[A-Za-z0-9]{6,20}")]
-for i, (k, v) in enumerate(regex):
-    y = 5.7 + i * 0.33
-    text(s, 6.2, y, 1.3, 0.3, k, 12, MUTED)
-    text(s, 7.5, y, 5.0, 0.3, v, 12, SAGE7, MONO, True)
+    "        Collectors.toList()));"], size=10.5, title="web/HomeServlet.java", h=1.55)
+card(s, 0.62, 4.6, 5.9, 2.2)
+text(s, 0.87, 4.78, 5.4, 0.3, "Set<Integer> taken", 14, SAGE_DK, True, font=MONO)
+text(s, 0.87, 5.12, 5.4, 0.5, "The rooms booked on your dates. taken.contains(401) answers at once, with no loop.",
+     11, MUTED, spacing=1.05)
+for i, (big, lab) in enumerate([("49", "List"), ("28", "Map"), ("19", "stream()"), ("12", "Comparator")]):
+    xx = 0.87 + i * 1.36
+    text(s, xx, 5.78, 1.3, 0.45, big, 22, SAND, True)
+    text(s, xx, 6.25, 1.3, 0.3, lab, 10.5, MUTED, font=MONO)
+code_panel(s, 6.81, 4.6, 5.9, [
+    "// the server checks every field again",
+    "name.matches(\"[A-Za-z][A-Za-z .']{1,59}\")",
+    "phone.matches(\"[6-9][0-9]{9}\")",
+    "email.matches(\"[^@\\\\s]+@[^@\\\\s]+\\\\.[^@\\\\s]+\")",
+    "idProof.matches(\"[A-Za-z0-9]{6,20}\")"], size=10.5, title="util/Validator.java (trimmed)", h=2.2)
 
 # =============================================================== MANAN: database, JDBC, the rules and closing
 
-# ---------------------------------------------------------------- 12. database
-s = slide_base(12, "06  ·  MYSQL", "Three tables, linked by keys",
-               "MySQL database hotel_booking: users, rooms and bookings")
-diagram(s, DIAG + "02-er.png", 0.6, 2.0, 8.4, 4.54)
-cons = [("PRIMARY KEY", "user_id, room_number, booking_id"), ("FOREIGN KEY", "bookings -> users, bookings -> rooms"),
-        ("UNIQUE", "one account per email"), ("CHECK", "check_out > check_in, guests >= 1"),
-        ("ENUM", "status, role and room category"), ("AUTO_INCREMENT", "booking IDs start at 1001")]
-for i, (k, v) in enumerate(cons):
-    y = 2.05 + i * 0.75
-    text(s, 9.35, y, 3.4, 0.3, k, 13, SAGE7, MONO, True)
-    text(s, 9.35, y + 0.3, 3.4, 0.35, v, 13.5, INK)
+# ---------------------------------------------------------------- 13. database
+s = page(13, "06 · MySQL", "Three tables, linked by keys",
+         "Database hotel_booking: every booking points to one guest and one room")
 
-# ---------------------------------------------------------------- 13. JDBC
-s = slide_base(13, "07  ·  JDBC", "Five steps and the full CRUD set",
-               "Connection, PreparedStatement and ResultSet: every DAO method follows the same pattern")
-diagram(s, DIAG + "07-jdbc.png", 0.6, 2.0, 7.55, 2.66)
-code(s, 0.6, 4.85, 7.55, 1.95, [
+
+def table(x, w, name, cols, head_fill=SAGE_DK, more=None):
+    rh, top = 0.27, 1.95
+    n_ = len(cols) + (1 if more else 0)
+    h = 0.44 + n_ * rh + 0.12
+    rect(s, x, top, w, h, fill=SURFACE, line=MIST, radius=0.05, shadow_=True, shalpha=14)
+    rect(s, x, top, w, 0.44, fill=head_fill, radius=0.18)
+    rect(s, x, top + 0.25, w, 0.19, fill=head_fill)
+    text(s, x + 0.2, top, w - 0.4, 0.44, name, 12.5, CREAM, True, font=MONO, anchor=MSO_ANCHOR.MIDDLE)
+    rows = {}
+    for i, (col, typ, key) in enumerate(cols):
+        yy = top + 0.5 + i * rh
+        rows[col] = yy + rh / 2
+        if key:
+            chip(s, x + 0.15, yy + 0.04, key, fill=SAND_SOFT if key == "PK" else SAGE_SOFT,
+                 tc=SAND if key == "PK" else SAGE_DK, size=8, font=MONO, h=0.2, w=0.36)
+        text(s, x + 0.6, yy, w - 1.9, rh, col, 10.5, TEXT, bool(key), font=MONO, anchor=MSO_ANCHOR.MIDDLE)
+        text(s, x + w - 1.4, yy, 1.25, rh, typ, 9, MUTED, font=MONO, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.RIGHT)
+    if more:
+        text(s, x + 0.6, top + 0.5 + len(cols) * rh, w - 0.8, rh, more, 9.5, MUTED, italic=True,
+             anchor=MSO_ANCHOR.MIDDLE)
+    return rows
+
+
+users = table(0.62, 3.45, "users", [("user_id", "INT", "PK"), ("full_name", "VARCHAR(60)", ""),
+                                     ("email", "VARCHAR(100)", "UQ"), ("phone", "CHAR(10)", ""),
+                                     ("id_proof", "VARCHAR(20)", ""), ("password_hash", "VARCHAR(100)", ""),
+                                     ("role", "ENUM", ""), ("created_at", "DATETIME", "")])
+books = table(4.62, 4.05, "bookings", [("booking_id", "INT", "PK"), ("user_id", "INT", "FK"),
+                                        ("room_number", "INT", "FK"), ("check_in", "DATE", ""),
+                                        ("check_out", "DATE", ""), ("guests", "INT", ""),
+                                        ("price_per_night", "DECIMAL", ""), ("total_amount", "DECIMAL", ""),
+                                        ("status", "ENUM", "")], INK, "+ booked_at and 3 more times")
+rooms = table(9.26, 3.45, "rooms", [("room_number", "INT", "PK"), ("category", "ENUM", ""),
+                                     ("price_per_night", "DECIMAL", ""), ("capacity", "INT", ""),
+                                     ("bed_type", "VARCHAR(40)", ""), ("view_type", "VARCHAR(30)", ""),
+                                     ("amenities", "VARCHAR(200)", "")], SAGE_DK, "+ 3 more columns")
+line(s, 4.07, users["user_id"], 4.62, books["user_id"], SAND, 1.5, head=True)
+text(s, 4.12, users["user_id"] + 0.02, 0.3, 0.25, "1", 10, SAND, True)
+text(s, 4.4, books["user_id"] - 0.3, 0.3, 0.25, "n", 10, SAND, True)
+line(s, 9.26, rooms["room_number"], 8.67, books["room_number"], SAND, 1.5, head=True)
+text(s, 9.05, rooms["room_number"] + 0.02, 0.3, 0.25, "1", 10, SAND, True)
+text(s, 8.72, books["room_number"] - 0.3, 0.3, 0.25, "n", 10, SAND, True)
+cons = [("PRIMARY KEY", "one per table"), ("FOREIGN KEY", "bookings → users, rooms"),
+        ("UNIQUE", "one account per email"), ("CHECK", "check_out > check_in"),
+        ("ENUM", "status, role, category"), ("AUTO_INCREMENT", "booking IDs from 1001")]
+cw = 12.09 / 6
+for i, (k, v) in enumerate(cons):
+    xx = 0.62 + i * cw
+    chip(s, xx, 5.78, k, fill=INK, tc=CREAM, size=10, font=MONO, h=0.32)
+    text(s, xx, 6.2, cw - 0.1, 0.5, v, 10.5, MUTED, spacing=1.05)
+
+# ---------------------------------------------------------------- 14. JDBC
+s = page(14, "07 · JDBC", "Five steps and the full CRUD set",
+         "Connection, PreparedStatement, ResultSet: every DAO method follows the same pattern")
+flow(s, [("tool", "Load the driver", "Class.forName()"), ("zap", "Connect", "DriverManager"),
+         ("edit-3", "Prepare the SQL", "prepareStatement(?)"), ("activity", "Run it", "executeQuery()"),
+         ("layers", "Read the rows", "ResultSet → Room")], 0.9, 1.95, 11.5)
+code_panel(s, 0.62, 3.6, 6.95, [
     "String sql = \"SELECT * FROM rooms WHERE room_number = ?\";",
     "try (Connection con = DBConnection.getConnection();",
     "     PreparedStatement ps = con.prepareStatement(sql)) {",
-    "    ps.setInt(1, number);",
+    "    ps.setInt(1, number);             // fills the ?",
     "    try (ResultSet rs = ps.executeQuery()) {",
     "        return rs.next() ? mapRoom(rs) : null;",
-    "    } }"], size=11.5)
-rows = [("CRUD", "SQL", "Where in Sagewood"), ("Create", "INSERT", "booking, new account, new room"),
-        ("Read", "SELECT + JOIN", "rooms, search, bills, history"), ("Update", "UPDATE", "check-in/out, new dates, room price"),
-        ("Delete", "DELETE", "a room that was never booked")]
-tbl = s.shapes.add_table(len(rows), 3, Inches(8.5), Inches(2.0), Inches(4.23), Inches(3.1)).table
-tbl.columns[0].width, tbl.columns[1].width, tbl.columns[2].width = Inches(0.95), Inches(1.2), Inches(2.08)
-for r, row in enumerate(rows):
+    "    }",
+    "}"], size=10.5, title="dao/RoomDAO.java")
+crud = [("CRUD", "SQL", "Where in Sagewood"), ("Create", "INSERT", "booking, account, room"),
+        ("Read", "SELECT", "rooms, bills, history"), ("Update", "UPDATE", "check-in/out, new dates"),
+        ("Delete", "DELETE", "a room never booked")]
+widths = [0.95, 1.05, 2.86]
+for r, row in enumerate(crud):
+    yy = 3.6 + r * 0.5
+    rect(s, 7.85, yy, 4.86, 0.5, fill=INK if r == 0 else (SURFACE if r % 2 else "FBF9F5"),
+         line=None if r == 0 else MIST, radius=None)
+    xx = 7.85
     for c, val in enumerate(row):
-        cell = tbl.cell(r, c)
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = rgb(SAGE6 if r == 0 else (WHITE if r % 2 else SURFACE))
-        cell.margin_left = cell.margin_right = Inches(0.1)
-        tf = cell.text_frame
-        tf.word_wrap = True
-        p = tf.paragraphs[0]
-        run = p.add_run()
-        run.text = val
-        run.font.name = MONO if (c == 1 and r) else BODY
-        run.font.size = Pt(12 if c == 2 else 12.5)
-        run.font.bold = r == 0 or c == 0
-        run.font.color.rgb = rgb(WHITE if r == 0 else INK)
-text(s, 8.5, 5.35, 4.23, 1.45, ["18 PreparedStatements, each closed by try-with-resources.",
-                                "Booking and changing dates use a transaction: setAutoCommit(false), commit(), rollback()."],
-     13, MUTED, spacing=1.12, after=6)
+        text(s, xx + 0.14, yy, widths[c] - 0.1, 0.5, val, 11 if c else 11.5,
+             CREAM if r == 0 else (SAGE_DK if c == 1 else TEXT), r == 0 or c == 0,
+             font=MONO if (c == 1 and r) else BODY, anchor=MSO_ANCHOR.MIDDLE)
+        xx += widths[c]
+text(s, 7.85, 6.2, 4.86, 0.5, "18 PreparedStatements, each closed for us by try-with-resources.", 11, MUTED,
+     spacing=1.05)
 
-# ---------------------------------------------------------------- 14. one booking
-s = slide_base(14, "08  ·  BUSINESS LOGIC  ·  RESERVATIONS", "One booking, step by step",
-               "BookingService.book(): the check and the save happen in one transaction")
-diagram(s, DIAG + "04-sequence.png", 0.6, 2.0, 6.1, 4.82)
-steps = [("Check the request", "checkDates() and the room's capacity"),
-         ("Start a transaction", "con.setAutoCommit(false)"),
-         ("Lock the room", "SELECT ... FOR UPDATE: others wait"),
-         ("Look for a clash", "Booking.overlaps() on each active booking"),
-         ("Save it", "INSERT the booking, then commit()"),
-         ("Or undo it", "rollback() and show the BookingException")]
-for i, (head, body) in enumerate(steps):
-    y = 2.05 + i * 0.79
-    number(s, 7.15, y, i + 1, SAGE6 if i < 5 else CLAY)
-    text(s, 7.85, y - 0.01, 4.9, 0.35, head, 15.5, INK, bold=True)
-    text(s, 7.85, y + 0.32, 4.9, 0.35, body, 13.5, MUTED)
+# ---------------------------------------------------------------- 15. one booking
+s = page(15, "08 · Business logic · Reservations", "One booking, step by step",
+         "BookingService.book(): the check and the save happen in one transaction")
+flow(s, [("calendar", "Check", "checkDates()"), ("lock", "Begin", "setAutoCommit(false)"),
+         ("shield", "Lock the room", "FOR UPDATE"), ("search", "Find a clash", "overlaps()"),
+         ("database", "Save", "insert, commit()"), ("alert-triangle", "Or undo", "rollback()", CLAY)],
+     0.9, 1.95, 11.5, sub=10)
+code_panel(s, 0.62, 3.6, 7.65, [
+    "try (Connection con = DBConnection.getConnection()) {",
+    "    con.setAutoCommit(false);           // start a transaction",
+    "    try {",
+    "        bookingDAO.lockRoom(con, roomNumber);  // FOR UPDATE",
+    "        for (Booking other : bookingDAO.findActiveForRoom(con, roomNumber))",
+    "            if (other.overlaps(in, out)) throw new BookingException(...);",
+    "        booking.setId(bookingDAO.insert(con, booking));",
+    "        con.commit();",
+    "    } catch (BookingException | SQLException e) {",
+    "        con.rollback();",
+    "        throw e;",
+    "    }",
+    "}"], size=10, title="service/BookingService.java (trimmed)")
+text(s, 8.6, 3.6, 4.1, 0.3, "What the guest sees", 13, TEXT, True)
+rect(s, 8.6, 4.05, 4.11, 1.0, fill=SAGE_SOFT, line=SAGE_LT, radius=0.1)
+icon(s, "check-circle", 8.8, 4.2, 0.32, SAGE_DK)
+text(s, 9.25, 4.15, 3.35, 0.8, "Room 401 is booked. Your booking ID is 1010.", 11.5, SAGE_DK, True, spacing=1.05)
+rect(s, 8.6, 5.2, 4.11, 1.25, fill=CLAY_SOFT, line="EBCFC6", radius=0.1)
+icon(s, "alert-triangle", 8.8, 5.35, 0.32, CLAY)
+text(s, 9.25, 5.3, 3.35, 1.1, "Room 401 is already booked on some of those nights. Pick another room or other dates.",
+     11.5, CLAY, True, spacing=1.05)
+text(s, 8.6, 6.55, 4.1, 0.3, "the message is e.getMessage()", 10, MUTED, font=MONO)
 
-# ---------------------------------------------------------------- 15. double bookings
-s = slide_base(15, "08  ·  BUSINESS LOGIC  ·  AVAILABILITY", "One rule stops double bookings",
-               "Two stays clash when each one starts before the other one ends")
-box(s, 0.6, 2.0, 7.4, 3.0, SURFACE, LINE, 0.2)
+# ---------------------------------------------------------------- 16. no double bookings
+s = page(16, "08 · Business logic · Availability", "One rule stops double bookings",
+         "Two stays clash when each one starts before the other one ends")
+card(s, 0.62, 1.95, 7.65, 2.75)
 days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-x0, dw = 1.95, 0.98
+gx, dw = 2.05, 0.98
 for i, d in enumerate(days):
-    text(s, x0 + i * dw, 2.2, dw, 0.3, d, 12, MUTED, align=PP_ALIGN.CENTER)
-bars = [("Booked", 0, 2, SAGE6, WHITE, "Mon to Wed"), ("New stay", 1, 3, CLAY, WHITE, "Tue to Thu: clash"),
-        ("New stay", 2, 4, MOSS, INK, "Wed to Fri: allowed")]
-for j, (lab, a, b, fc, tc, note) in enumerate(bars):
-    y = 2.7 + j * 0.72
-    text(s, 0.85, y + 0.08, 1.1, 0.3, lab, 12.5, INK, bold=True)
-    box(s, x0 + a * dw + dw / 2, y, (b - a) * dw, 0.48, fc, radius=0.24)
-    text(s, x0 + a * dw + dw / 2 + 0.15, y + 0.1, 2.6, 0.3, note, 12, tc, bold=True)
-code(s, 0.6, 5.2, 7.4, 1.6, [
-    "// model/Booking.java",
+    text(s, gx + i * dw, 2.1, dw, 0.25, d, 11, MUTED, align=PP_ALIGN.CENTER)
+    line(s, gx + i * dw + dw / 2, 2.4, gx + i * dw + dw / 2, 4.5, "EFEBE4", 1.25)
+bars = [("Booked", 0, 2, SAGE_DK, CREAM, "room 204", None, None),
+        ("New", 1, 3, CLAY, "FFFFFF", "Tue → Thu", "CLASH", CLAY),
+        ("New", 2, 4, SAGE_LT, TEXT, "Wed → Fri", "OK", SAGE_DK)]
+for j, (lab, a, b, fc, tc, inside, status, sc) in enumerate(bars):
+    yy = 2.6 + j * 0.62
+    text(s, 0.85, yy, 1.1, 0.42, lab, 12, TEXT, True, anchor=MSO_ANCHOR.MIDDLE)
+    bx = gx + a * dw + dw / 2
+    rect(s, bx, yy, (b - a) * dw, 0.42, fill=fc, radius=0.5, shadow_=True, shalpha=14)
+    text(s, bx, yy, (b - a) * dw, 0.42, inside, 11, tc, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    if status:
+        text(s, bx + (b - a) * dw + 0.12, yy, 1.1, 0.42, status, 11, sc, True, anchor=MSO_ANCHOR.MIDDLE)
+code_panel(s, 0.62, 4.92, 7.65, [
     "public boolean overlaps(LocalDate in, LocalDate out) {",
     "    return status.holdsRoom()",
     "        && in.isBefore(checkOut) && checkIn.isBefore(out);",
-    "}"], size=11.5)
-box(s, 8.35, 2.0, 4.38, 4.8, SAGE9, radius=0.22)
-text(s, 8.7, 2.3, 3.8, 1.3, "8 to 1", 60, IVORY, HEAD, True)
-text(s, 8.7, 3.65, 3.7, 1.4, "8 people pressed Book for room 204 at the same moment. 1 booking was saved; the other 7 were told the room is taken.",
-     15, "DCE4DC", spacing=1.15)
-text(s, 8.7, 5.35, 3.7, 1.2, ["Why: a transaction plus", [("SELECT ... FOR UPDATE", {"font": MONO, "bold": True, "color": "C9D8C9"})],
-                              "locks the room's row while one booking is checked and saved."], 13, "B5C2B7", spacing=1.1)
+    "}"], size=11, title="model/Booking.java")
+rect(s, 8.6, 1.95, 4.11, 4.85, fill=INK, radius=0.05, shadow_=True, shalpha=26)
+text(s, 8.9, 2.15, 3.6, 1.0, "8 → 1", 50, CREAM, True)
+text(s, 8.9, 3.25, 3.55, 1.3, "8 threads pressed Book for room 204 at the same moment. 1 booking was saved; the "
+     "other 7 were told the room is taken.", 12.5, "C9D1CA", spacing=1.12)
+text(s, 8.9, 4.75, 3.5, 0.3, "Why it holds:", 11.5, SAND_LT, True)
+chip(s, 8.9, 5.12, "SELECT … FOR UPDATE", fill=INK_SOFT, tc=CREAM, size=10.5, font=MONO)
+text(s, 8.9, 5.55, 3.55, 0.7, "locks the room's row inside the transaction, so bookings wait their turn.", 11,
+     MUTED_D, spacing=1.08)
+text(s, 8.9, 6.35, 3.55, 0.3, "tests/functional_tests.py", 9.5, MUTED_D, font=MONO)
 
-# ---------------------------------------------------------------- 16. bill and safety
-s = slide_base(16, "08  ·  BUSINESS LOGIC  ·  BILLING & SECURITY", "A correct bill, and data kept safe",
-               "Charges are worked out in Java; the database only stores the result")
-box(s, 0.6, 2.0, 5.6, 4.8, WHITE, LINE, 0.22, shade=True)
-icon(s, "bed", 0.95, 2.3, 0.6, "dark")
-text(s, 1.75, 2.3, 4.2, 0.35, "Suite 401, 2 nights", 18, INK, bold=True)
-text(s, 1.75, 2.68, 4.2, 0.3, "Booking 1007, Atharv Bains", 12.5, MUTED)
-lines = [("Room rent, ₹9,000 × 2 nights", "₹18,000.00"), ("GST 18% (room above ₹7,500)", "₹3,240.00")]
-for i, (a, b) in enumerate(lines):
-    y = 3.45 + i * 0.6
-    text(s, 0.95, y, 3.6, 0.35, a, 15, MUTED)
-    text(s, 4.2, y, 1.7, 0.35, b, 15, INK, align=PP_ALIGN.RIGHT)
-ln = s.shapes.add_connector(1, Inches(0.95), Inches(4.75), Inches(5.9), Inches(4.75))
-ln.line.color.rgb = rgb(INK); ln.line.width = Pt(1.25)
-text(s, 0.95, 4.95, 2.5, 0.5, "Total", 20, INK, bold=True)
-text(s, 3.2, 4.92, 2.7, 0.5, "₹21,240.00", 24, INK, bold=True, align=PP_ALIGN.RIGHT)
-text(s, 0.95, 5.7, 5.0, 0.9, "nights = ChronoUnit.DAYS.between(checkIn, checkOut). GST is 5% up to ₹7,500 a night, 18% above.",
-     12.5, MUTED, spacing=1.1)
-safe = [("key", "Passwords", "Salted PBKDF2 hashes (PasswordUtil), never the password itself"),
-        ("search", "SQL injection", "Every query uses a PreparedStatement with ? placeholders"),
-        ("globe", "Page safety", "Names and search text are escaped with c:out and fn:escapeXml"),
-        ("login", "Who sees what", "AuthFilter: log in first; front desk pages need ADMIN (else 403)"),
-        ("door", "Secrets", "The MySQL password is in db.properties, which git ignores")]
+# ---------------------------------------------------------------- 17. bill and safety
+s = page(17, "08 · Business logic · Billing & security", "A correct bill, and data kept safe",
+         "Charges are worked out in Java; the database only stores the result")
+bill = [("Nights", "ChronoUnit.DAYS.between(in, out)", "2", False),
+        ("Room rent", "nights × pricePerNight", "₹18,000", False),
+        ("GST 18%", "5% up to ₹7,500 a night, else 18%", "₹3,240", False),
+        ("Total", "subtotal + GST", "₹21,240", True)]
+for i, (lab, formula, val, dark) in enumerate(bill):
+    yy = 1.95 + i * 1.07
+    card(s, 0.62, yy, 5.6, 0.94, fill=INK if dark else SURFACE)
+    text(s, 0.87, yy + 0.16, 3.4, 0.3, lab, 14, CREAM if dark else TEXT, True)
+    text(s, 0.87, yy + 0.52, 3.6, 0.3, formula, 10, MUTED_D if dark else MUTED, font=MONO)
+    text(s, 3.9, yy, 2.1, 0.94, val, 22, SAND_LT if dark else TEXT, True, align=PP_ALIGN.RIGHT,
+         anchor=MSO_ANCHOR.MIDDLE)
+text(s, 0.62, 6.32, 5.6, 0.4, "Example: Suite 401, 2 nights at ₹9,000 (above ₹7,500, so 18%)", 10.5, MUTED,
+     italic=True)
+safe = [("lock", "Passwords", "Salted PBKDF2 hashes from PasswordUtil, never the password itself"),
+        ("shield", "SQL injection", "Every query is a PreparedStatement with ? placeholders"),
+        ("code", "Page safety", "Names and search text escaped with c:out and fn:escapeXml"),
+        ("user", "Who sees what", "AuthFilter: log in first; front desk pages need ADMIN, else 403"),
+        ("settings", "Secrets", "The MySQL password lives in db.properties, which git ignores")]
 for i, (ic, head, body) in enumerate(safe):
-    y = 2.05 + i * 0.95
-    icon(s, ic, 6.6, y, 0.55, "light")
-    text(s, 7.35, y - 0.02, 5.4, 0.35, head, 15.5, INK, bold=True)
-    text(s, 7.35, y + 0.32, 5.4, 0.4, body, 13, MUTED)
-
-# ---------------------------------------------------------------- 17. testing and demo
-s = slide_base(17, "09  ·  TESTING & DEMO", "Tested end to end, ready to demo",
-               "Real HTTP requests against the real MySQL database, checked row by row")
-stats = [("55 / 55", "end-to-end tests pass", "booking, clashes, cancel, check-in/out, room CRUD, both logins, security"),
-         ("23 / 23", "JUnit tests pass", "bill, GST, overlap rule, dates, validation, hashing"),
-         ("0", "broken links", "206 pages and files crawled as visitor, guest and front desk")]
-for i, (big, label, sub) in enumerate(stats):
-    y = 2.0 + i * 1.62
-    box(s, 0.6, y, 5.4, 1.45, SURFACE, LINE, 0.2, shade=True)
-    text(s, 0.9, y + 0.2, 2.2, 1.0, big, 34, SAGE7, HEAD, True, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 3.05, y + 0.25, 2.8, 0.35, label, 15.5, INK, bold=True)
-    text(s, 3.05, y + 0.62, 2.8, 0.75, sub, 12, MUTED, spacing=1.08)
-text(s, 6.6, 2.0, 6, 0.4, "Live demo, in this order", 18, SAGE7, bold=True)
-demo = [("Start", "start.sh, or mvnw package cargo:run"),
-        ("Book", "Suite 401 for 2 nights as a guest: ₹21,240"),
-        ("Clash", "Try the same nights again: refused"),
-        ("Workbench", "Run query 4: the new row is in bookings"),
-        ("Front desk", "Check Arshpreet in, check Riya out"),
-        ("Workbench", "Run it again: statuses and times changed")]
-for i, (head, body) in enumerate(demo):
-    y = 2.6 + i * 0.7
-    number(s, 6.6, y, i + 1, size=0.46)
-    text(s, 7.25, y + 0.05, 1.5, 0.35, head, 15, INK, bold=True)
-    text(s, 8.75, y + 0.06, 4.0, 0.4, body, 13.5, MUTED)
+    icon_row(s, 6.75, 2.0 + i * 0.9, 5.96, ic, head, body)
 
 # ---------------------------------------------------------------- 18. the whole brief, covered
-s = slide_base(18, "SUMMARY", "Every part of the brief, in Sagewood",
-               "The brief's common project architecture, ticked off, and what we built on top of it")
-layers = [("Frontend", "HTML & CSS  ·  slides 6–8", ["Forms", "Dashboard", "Tables", "Buttons", "Navigation"]),
-          ("Backend", "Core Java  ·  slides 9–11, 14–16", ["OOP", "Classes and objects", "Business logic", "DSA", "Validation"]),
-          ("Connectivity", "JDBC  ·  slide 13", ["Connection", "PreparedStatement", "ResultSet", "CRUD"]),
-          ("Database", "MySQL  ·  slide 12", ["Tables", "Relationships", "SQL queries", "Data storage"])]
-cw = (12.13 - 3 * 0.25) / 4
-for i, (head, sub, items) in enumerate(layers):
-    x = 0.6 + i * (cw + 0.25)
-    box(s, x, 2.0, cw, 3.2, SURFACE, LINE, 0.2, shade=True)
-    text(s, x + 0.28, 2.18, cw - 0.4, 0.4, head, 18, INK, HEAD, True)
-    text(s, x + 0.28, 2.58, cw - 0.4, 0.3, sub, 11.5, MUTED)
+s = page(18, "Summary", "Every part of the brief, in Sagewood",
+         "The brief's common project architecture, ticked off, and what we built on top of it")
+layers = [("monitor", "Frontend", SAGE, "HTML & CSS · slides 7–9", ["Forms", "Dashboard", "Tables", "Buttons",
+                                                                     "Navigation"]),
+          ("cpu", "Backend", SAND, "Core Java · 10–12, 15–17", ["OOP", "Classes and objects", "Business logic",
+                                                                  "DSA", "Validation"]),
+          ("zap", "Connectivity", SAGE_DK, "JDBC · slide 14", ["Connection", "PreparedStatement", "ResultSet",
+                                                              "CRUD"]),
+          ("database", "Database", INK, "MySQL · slide 13", ["Tables", "Relationships", "SQL queries",
+                                                             "Data storage"])]
+cw = (12.09 - 3 * 0.25) / 4
+for i, (ic, head, fill, sub, items) in enumerate(layers):
+    x = 0.62 + i * (cw + 0.25)
+    card(s, x, 1.95, cw, 3.45)
+    rect(s, x, 1.95, cw, 0.62, fill=fill, radius=0.12)
+    rect(s, x, 2.3, cw, 0.27, fill=fill)
+    icon(s, ic, x + 0.22, 2.1, 0.32, "FFFFFF")
+    text(s, x + 0.68, 1.95, cw - 0.8, 0.62, head, 14, "FFFFFF", True, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, x + 0.22, 2.7, cw - 0.3, 0.25, sub, 9.5, MUTED, font=MONO)
     for j, it in enumerate(items):
-        check_row(s, x + 0.28, 3.05 + j * 0.42, cw - 0.4, it, 13.5)
-box(s, 0.6, 5.45, 12.13, 1.37, SAGE9, radius=0.2)
-text(s, 0.9, 5.62, 2.2, 0.4, "Beyond the brief", 16, IVORY, HEAD, True)
-text(s, 0.9, 6.02, 2.2, 0.6, "built on top, all working today", 11.5, "B5C2B7", spacing=1.05)
-extra = [["Front desk login", "Change dates", "Row locking", "Password hashing"],
-         ["Room management", "Date calendar", "Phone layouts", "78 automated tests"]]
-for r, row in enumerate(extra):
-    x = 3.25
-    for label in row:
-        x += pill(s, x, 5.62 + r * 0.55, label, "34413A", "DCE4DC", 12, h=0.38) + 0.12
+        icon(s, "check-circle", x + 0.22, 3.1 + j * 0.42, 0.24, SAGE)
+        text(s, x + 0.56, 3.08 + j * 0.42, cw - 0.7, 0.3, it, 12.5, TEXT)
+rect(s, 0.62, 5.65, 12.09, 1.15, fill=INK, radius=0.1)
+text(s, 0.9, 5.8, 2.4, 0.35, "Beyond the brief", 15, CREAM, True)
+text(s, 0.9, 6.18, 2.4, 0.5, "built on top, all working today", 10.5, MUTED_D)
+for r, row in enumerate([["Front desk login", "Change dates", "Row locking", "Password hashing"],
+                         ["Room management", "Date calendar", "Phone layouts", "78 automated tests"]]):
+    x = 3.45
+    for t in row:
+        x = chip(s, x, 5.83 + r * 0.46, t, fill=INK_SOFT, tc=CREAM, size=11) + 0.12
 
 # ---------------------------------------------------------------- 19. thank you
-s = slide_base(19, None, None, dark=True)
-icon(s, "leaf", 0.7, 0.72, 0.56, "light")
-text(s, 1.42, 0.78, 4, 0.5, "Sagewood", 24, WHITE, HEAD, True)
-text(s, 0.7, 1.75, 7, 1.1, "Thank you", 54, IVORY, HEAD, True)
-text(s, 0.7, 2.85, 7, 0.5, "Questions, or the live demo?", 20, "C9D1CA")
-text(s, 0.7, 3.55, 7, 0.3, "14 JAVA TOPICS IN ONE PROJECT", 11.5, "9AA79D", bold=True, spc=100)
-topics = ["Classes and objects", "Encapsulation", "Inheritance", "Interfaces", "Enums", "Custom exceptions",
-          "Collections", "Streams and lambdas", "Generics", "Regex validation", "Date and time API",
-          "Servlets and JSP", "JDBC and transactions", "JUnit"]
-x, y = 0.7, 3.95
-for t in topics:
-    wdt = len(t) * 12 * 0.0078 + 0.42
-    if x + wdt > 7.75:
-        x, y = 0.7, y + 0.5
-    pill(s, x, y, t, "34413A", "DCE4DC", 12, w=wdt, h=0.38)
-    x += wdt + 0.1
-picture(s, IMAGES + "view.jpg", 8.1, 0.55, 4.65, 6.4, radius=0.32, focus=0.5)
-text(s, 0.7, 6.2, 6, 0.3, "SUBMITTED BY", 11, "9AA79D", bold=True, spc=100)
-text(s, 0.7, 6.5, 7, 0.4, "   ·   ".join(TEAM), 15, WHITE, bold=True)
+s = deck.slide(dark=True)
+speaker_notes(s, 19)
+s.shapes.add_picture(LEAF, Inches(W / 2 - 0.3), Inches(0.75), Inches(0.6), Inches(0.6))
+text(s, 0, 1.55, W, 0.9, "Thank you", 50, CREAM, True, align=PP_ALIGN.CENTER)
+text(s, 0, 2.5, W, 0.4, "Sagewood: book, bill and run every stay from the browser. Questions, or the live demo?", 15,
+     MUTED_D, italic=True, align=PP_ALIGN.CENTER)
+text(s, 0, 3.35, W, 0.3, "14 JAVA TOPICS IN ONE PROJECT", 11, SAND_LT, True, align=PP_ALIGN.CENTER, spc=180)
+topics = ["Classes & objects", "Encapsulation", "Inheritance", "Interfaces", "Enums", "Custom exceptions",
+          "Collections", "Streams & lambdas", "Generics", "Regex", "Date & time API", "Servlets & JSP",
+          "JDBC & transactions", "JUnit"]
+centered_chips(s, 3.8, topics[:7], fill=None, tc=CREAM, line="9AAA9F")
+centered_chips(s, 4.27, topics[7:], fill=None, tc=CREAM, line="9AAA9F")
+text(s, 0, 5.2, W, 0.3, "SUBMITTED BY", 10, SAND_LT, True, align=PP_ALIGN.CENTER, spc=180)
+text(s, 0, 5.52, W, 0.4, "   ·   ".join(TEAM), 15, CREAM, True, align=PP_ALIGN.CENTER)
 
-assert len(prs.slides) == len(SLIDES), "every slide needs its line in viva_content.SLIDES"
-prs.save(OUT)
-print("saved", OUT, len(prs.slides), "slides")
+assert len(deck.prs.slides) == len(SLIDES), "every slide needs its line in viva_content.SLIDES"
+deck.save(OUT)
+print("saved", OUT, len(deck.prs.slides), "slides")
