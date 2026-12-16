@@ -107,7 +107,7 @@ table(rows, [3.0, 6.0, 2.0, 2.0, 2.0])
 para("DELIVERY NOTES", 12, True, SAGE, after=4)
 for note in ["Say each line in your own words if you like; the slide shows the facts, you give the reason.",
              "Point at the slide instead of reading it. Every slide has one main idea, in its title.",
-             "Words to say clearly: Servlet, PreparedStatement, transaction, FOR UPDATE, BookingException, enum.",
+             "Words to say clearly: Servlet, ArrayList, HashSet, TreeMap, EnumMap, PreparedStatement, FOR UPDATE, BookingException.",
              "Keep each handoff to one sentence. The next speaker clicks to their first slide.",
              "The speaker notes in the PowerPoint hold exactly these lines (Presenter view shows them)."]:
     p = para(after=3)
@@ -145,10 +145,13 @@ own = [("Atharv", ["Why Servlets and not Spring? (The brief asks for Servlets + 
                    "What does Tomcat do? (It runs our servlets: it turns each HTTP request into a doGet/doPost call.)",
                    "What is a JSP? (An HTML page with JSTL tags; the servlet forwards objects to it.)"]),
        ("Arshpreet", ["Why a BaseServlet? (Shared helpers in one parent class: inheritance instead of copy-paste.)",
-                      "Checked vs unchecked exception? (BookingException is checked, so callers must catch it.)",
-                      "Why enums? (A fixed set of values with their own fields and methods; typos become compile errors.)"]),
+                      "Why enums? (A fixed set of values with their own fields and methods; typos become compile errors.)",
+                      "ArrayList or HashSet? (A list keeps order for showing rooms; a set answers contains() at once.)",
+                      "TreeMap, EnumMap or HashMap? (Sorted keys, enum order, or no order but fastest lookup.)",
+                      "Why check input twice? (The browser check is quick, but anyone can skip it; Java's check can't be skipped.)"]),
        ("Manan", ["What is a PreparedStatement for? (Placeholders: faster, and typed text can't change the SQL.)",
                   "Why SELECT ... FOR UPDATE? (It locks the room's row, so two bookings can't both pass the check.)",
+                  "Checked vs unchecked exception? (BookingException extends Exception, so the compiler makes callers catch it.)",
                   "Why copy price_per_night into bookings? (So changing a room's price never changes an old bill.)"])]
 for name, qs in own:
     para(name, 11.5, True, INK, after=2, before=4)
