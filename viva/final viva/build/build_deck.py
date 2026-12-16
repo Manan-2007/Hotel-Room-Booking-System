@@ -77,7 +77,7 @@ def centered_chips(s, y, labels, size=11, gap=0.12, **kw):
 
 # =============================================================== ATHARV: opening, the project and its architecture
 
-# ---------------------------------------------------------------- 1. title
+# ---------------------------------------------------------------- 1. 1. title
 s = deck.slide(dark=True)
 speaker_notes(s, len(deck.prs.slides))
 s.shapes.add_picture(LEAF, Inches(0.7), Inches(0.62), Inches(0.46), Inches(0.46))
@@ -101,7 +101,7 @@ browser(s, SHOTS + "01-home.jpg", 6.85, 1.15, 5.86, 4.55, "localhost:8081/hotel/
 text(s, 6.85, 5.85, 5.86, 0.3, "The Sagewood home page, served by Tomcat from our Java servlets", 10.5, MUTED_D,
      italic=True)
 
-# ---------------------------------------------------------------- 2. the problem
+# ---------------------------------------------------------------- 2. 2. the problem
 s = page("01 · The problem", "Small hotels still run on a register and a phone",
          "What goes wrong when every booking lives on paper")
 probs = [("users", "Double bookings", "Two guests are promised the same room for the same night."),
@@ -121,7 +121,7 @@ rich(s, 1.55, 5.45, 11, 0.78, [("Four everyday problems.  ", 14, CLAY, True),
                                 ("Sagewood solves each one with Java Servlets, JDBC and a MySQL database.", 14, TEXT)],
      anchor=MSO_ANCHOR.MIDDLE)
 
-# ---------------------------------------------------------------- 3. the brief's eight features
+# ---------------------------------------------------------------- 3. 3. the brief's eight features
 s = page("01 · The solution", "All eight features from the brief, each on its own page",
          "The key features in the project description, and where to find them in Sagewood")
 feats = [("user", "Customer registration and login", "/register  /login", "Every field checked, password hashed"),
@@ -143,7 +143,7 @@ for i, (ic, head, url, body) in enumerate(feats):
     text(s, x + 0.25, y + 1.5, cw - 0.4, 0.25, url, 10.5, SAGE_DK, True, font=MONO)
     text(s, x + 0.25, y + 1.78, cw - 0.45, 0.42, body, 11, MUTED, spacing=1.0)
 
-# ---------------------------------------------------------------- 4. evaluation 1 -> final
+# ---------------------------------------------------------------- 4. 4. evaluation 1 -> final
 s = page("01 · Evaluation 1 → final", "From a terminal program to a website",
          "Same hotel, same rules: what we kept from the first evaluation and what we replaced")
 menu = [[("$ ", C_COM), ("java Main", C_DEF)],
@@ -177,36 +177,32 @@ for i, (a, b) in enumerate(swaps):
     xx, yy = 7.21 + (i % 2) * 2.75, y + 0.6 + (i // 2) * 0.42
     rich(s, xx, yy, 2.7, 0.3, [(a, 11, MUTED, False, MONO), ("  →  ", 11, SAND, True), (b, 11, TEXT, True)])
 
-# ---------------------------------------------------------------- 5. tech stack
-s = page("02 · Architecture · Tech stack", "The brief's stack, joined by Java Servlets",
-         "HTML and CSS, Core Java, JDBC and MySQL: a simple Servlet + JDBC design with no framework")
+# ---------------------------------------------------------------- 5. 5. tech stack
+s = page("02 · Architecture · Tech stack", "The brief's stack, end to end",
+         "HTML and CSS in the browser, JDBC and MySQL behind it: a simple design with no framework")
 cols = [("monitor", "Browser", SAGE, [("HTML5 + CSS3", "14 JSP pages, one stylesheet"),
                                       ("JSP + JSTL", "c:forEach loops, c:out escaping"),
                                       ("app.js (optional)", "the date calendar and animations")]),
-        ("server", "Tomcat 10.1", SAND, [("Java Servlets", "16 servlets and 1 filter"),
-                                         ("Core Java", "BookingService holds every rule"),
-                                         ("Maven + Cargo", "./start.sh builds and runs it")]),
         ("database", "MySQL 9", SAGE_DK, [("JDBC", "MySQL Connector/J 9.7"),
                                           ("PreparedStatement", "18 of them, no SQL injection"),
                                           ("3 tables", "users, rooms, bookings")])]
-cw = (12.09 - 2 * 0.5) / 3
+cw = (12.09 - 0.8) / 2
 for i, (ic, head, fill, rows) in enumerate(cols):
-    x = 0.62 + i * (cw + 0.5)
+    x = 0.62 + i * (cw + 0.8)
     card(s, x, 1.95, cw, 3.95)
-    icon_chip(s, ic, x + 0.25, 2.2, 0.62, fill, shadow_=True)
-    text(s, x + 1.05, 2.2, cw - 1.2, 0.62, head, 17, TEXT, True, anchor=MSO_ANCHOR.MIDDLE)
-    line(s, x + 0.25, 3.05, x + cw - 0.25, 3.05, MIST, 1)
-    for j, (a, b) in enumerate(rows):
-        text(s, x + 0.25, 3.25 + j * 0.86, cw - 0.5, 0.3, a, 13.5, TEXT, True)
-        text(s, x + 0.25, 3.56 + j * 0.86, cw - 0.5, 0.3, b, 11, MUTED)
-    if i < 2:
-        chevron(s, x + cw + 0.13, 3.92, 0.24, SAND_LT)
+    icon_chip(s, ic, x + 0.3, 2.2, 0.7, fill, shadow_=True)
+    text(s, x + 1.2, 2.2, cw - 1.4, 0.7, head, 19, TEXT, True, anchor=MSO_ANCHOR.MIDDLE)
+    line(s, x + 0.3, 3.12, x + cw - 0.3, 3.12, MIST, 1)
+    for j, (a_, b_) in enumerate(rows):
+        text(s, x + 0.3, 3.32 + j * 0.85, cw - 0.6, 0.32, a_, 15, TEXT, True)
+        text(s, x + 0.3, 3.66 + j * 0.85, cw - 0.6, 0.3, b_, 12, MUTED)
+chevron(s, 0.62 + cw + 0.25, 3.92, 0.3, SAND_LT)
 rect(s, 0.62, 6.12, 12.09, 0.66, fill=INK, radius=0.15)
-rich(s, 0.92, 6.12, 11.6, 0.66, [("One request, three layers   ", 13, CREAM, True),
-                                  ("the servlet reads it, JDBC asks MySQL, a JSP page sends back the HTML", 12.5,
+rich(s, 0.92, 6.12, 11.6, 0.66, [("No framework   ", 13, CREAM, True),
+                                  ("the pages are HTML and CSS, and every query goes through JDBC to MySQL", 12.5,
                                    MUTED_D)], anchor=MSO_ANCHOR.MIDDLE)
 
-# ---------------------------------------------------------------- 6. project structure
+# ---------------------------------------------------------------- 6. 6. project structure
 s = page("02 · Architecture · Project structure", "33 classes in five packages, one job each",
          "Core Java on the server, split the way the brief's layers are")
 card(s, 0.62, 1.95, 7.75, 4.85)
@@ -232,7 +228,7 @@ code_panel(s, 8.7, 5.28, 4.01, [[("$ ", C_COM), ("./start.sh", C_DEF)],
                                 [("  # Maven builds, Tomcat starts,", C_COM)],
                                 [("  # the browser opens the site", C_COM)]], size=10.5, title="Terminal")
 
-# ---------------------------------------------------------------- 7. servlets and JSP
+# ---------------------------------------------------------------- 7. 7. servlets and JSP
 s = page("02 · Architecture · Servlets & JSP", "From a click to a page",
          "The brief's design: a Servlet takes the browser's request, a JSP page sends back the HTML")
 flow(s, [("monitor", "Browser", "GET /rooms"), ("shield", "AuthFilter", "doFilter()"),
@@ -260,55 +256,8 @@ for i, (big, lab) in enumerate([("16", "servlets"), ("1", "filter"), ("14", "JSP
 
 # =============================================================== ARSHPREET: frontend and Core Java
 
-# ---------------------------------------------------------------- 8. frontend: HTML
-s = page("03 · Frontend · HTML5", "Forms, a dashboard, tables, buttons and navigation",
-         "The five frontend parts the brief names, counted in our 14 JSP pages")
-browser(s, SHOTS + "10-admin-dashboard.jpg", 0.62, 1.95, 7.0, 4.15, "localhost:8081/hotel/admin")
-tag(s, 6.25, 2.5, "admin.jsp")
-x = chip(s, 0.62, 6.35, "required", size=10.5, font=MONO) + 0.1
-x = chip(s, x, 6.35, 'type="email"', size=10.5, font=MONO) + 0.15
-text(s, x, 6.35, 3.5, 0.34, "in the browser first, then again in Java", 11, MUTED, anchor=MSO_ANCHOR.MIDDLE)
-html = [("20", "<form>", "login, register, booking, rooms, filters"),
-        ("48", "<input>", "25 required, 9 maxlength, 8 date min"),
-        ("6", "<table>", "bookings, rooms, bills, the dashboard"),
-        ("26", "<button>", "primary, secondary and danger styles"),
-        ("4", "<nav>", "guest header, desk sidebar, filter tabs")]
-for i, (big, tg, desc) in enumerate(html):
-    stat_row(s, 7.95, 1.95 + i * 0.97, 4.76, 0.84, big, tg, desc)
-
-# ---------------------------------------------------------------- 9. frontend: CSS
-s = page("03 · Frontend · CSS3", "One stylesheet, every screen",
-         "css/style.css: 849 lines written by hand, with the sage palette as CSS variables")
-bottom = code_panel(s, 0.62, 1.95, 5.75, [
-    ":root {",
-    "  --sage:  #6B7F6E;   --moss:  #A7B8A7;",
-    "  --mist:  #D9E1D9;   --ivory: #F4EFE8;",
-    "  --sand:  #C9BDAF;",
-    "}",
-    ".room-grid { display: grid;",
-    "  grid-template-columns: repeat(3, 1fr); }",
-    "@media (max-width: 640px) {",
-    "  .room-grid { grid-template-columns: 1fr; } }"], size=10.5, title="css/style.css (trimmed)")
-for i, hx in enumerate(["6B7F6E", "A7B8A7", "D9E1D9", "F4EFE8", "C9BDAF"]):
-    oval(s, 4.35 + i * 0.36, 2.12, 0.26, hx, line="8E9A90")
-text(s, 0.62, bottom + 0.2, 5, 0.3, "Counted in style.css", 12, TEXT, True)
-bars = [("display:flex", 55), ("display:grid", 43), ("transition", 34), ("@keyframes", 25), ("var(--…)", 409),
-        ("@media", 5)]
-for i, (lab, n_) in enumerate(bars):
-    xx, yy = 0.62 + (i % 2) * 2.95, bottom + 0.6 + (i // 2) * 0.36
-    text(s, xx, yy, 1.3, 0.25, lab, 10, TEXT, font=MONO, anchor=MSO_ANCHOR.MIDDLE)
-    rect(s, xx + 1.3, yy + 0.07, 1.05, 0.12, fill=SAGE_SOFT, radius=0.5)
-    rect(s, xx + 1.3, yy + 0.07, max(0.06, 1.05 * min(1, n_ / 60)), 0.12, fill=SAGE if i % 2 == 0 else SAND,
-         radius=0.5)
-    text(s, xx + 2.42, yy, 0.5, 0.25, str(n_), 10, MUTED, anchor=MSO_ANCHOR.MIDDLE)
-browser(s, SHOTS + "04-room.jpg", 6.72, 1.95, 5.99, 3.95, "localhost:8081/hotel/room?no=401")
-rect(s, 11.0, 3.2, 1.7, 3.45, fill=SURFACE, radius=0.1, shadow_=True, shalpha=26)
-picture(s, SHOTS + "15-mobile-room.jpg", 11.06, 3.26, 1.58, 3.33, focus_y=0.2, radius=0.1)
-tag(s, 7.55, 6.27, "@media (max-width: 640px)")
-text(s, 6.72, 6.65, 4.2, 0.3, "app.js is optional: the calendar and motion only", 10.5, MUTED, italic=True)
-
-# ---------------------------------------------------------------- 10. how the classes work together
-s = page("04 · Core Java · Classes", "How the classes work together",
+# ---------------------------------------------------------------- 8. 10. how the classes work together
+s = page("03 · Core Java · Classes", "How the classes work together",
          "One booking request, class by class: each class has one job")
 
 
@@ -357,8 +306,8 @@ for t in ["Booking", "Room", "User", "RoomType", "BookingStatus"]:
     x = chip(s, x, 6.27, t, size=10.5, font=MONO) + 0.12
 text(s, 11.15, 5.8, 1.6, 0.9, "sand: calls\nclay: errors\ngreen: extends", 10, MUTED, font=MONO, spacing=1.2)
 
-# ---------------------------------------------------------------- 11. OOP
-s = page("04 · Core Java · OOP", "The OOP ideas from class, in our code",
+# ---------------------------------------------------------------- 9. 11. OOP
+s = page("03 · Core Java · OOP", "The OOP ideas from class, in our code",
          "Every idea below is in a file you can open during the viva")
 code_panel(s, 0.62, 1.95, 6.6, [
     "public class Booking {",
@@ -386,8 +335,8 @@ oop = [("lock", "Encapsulation", "Private fields with getters; the bill is worke
 for i, (ic, head, body) in enumerate(oop):
     icon_row(s, 7.6, 2.0 + i * 0.92, 5.11, ic, head, body)
 
-# ---------------------------------------------------------------- 12. collections: ArrayList and HashSet
-s = page("04 · Core Java · Collections", "ArrayList for rooms, HashSet for taken rooms",
+# ---------------------------------------------------------------- 10. 12. collections: ArrayList and HashSet
+s = page("03 · Core Java · Collections", "ArrayList for rooms, HashSet for taken rooms",
          "The same idea as evaluation 1, but now the lists are filled from MySQL")
 text(s, 0.62, 1.95, 5.9, 0.35, "ArrayList<Room>", 17, SAGE_DK, True, font=MONO)
 text(s, 0.62, 2.35, 5.9, 0.3, "Rooms come back from MySQL in order: a list we loop through.", 12, MUTED)
@@ -414,8 +363,8 @@ text(s, 0.9, 5.62, 11.6, 0.3,
 text(s, 0.9, 6.05, 11.5, 0.6, "Free rooms first (false sorts before true), then by room number. "
      "Room::getNumber is a method reference: a short lambda.", 11.5, MUTED, spacing=1.08)
 
-# ---------------------------------------------------------------- 13. maps and streams
-s = page("04 · Core Java · Maps & streams", "A map for each job",
+# ---------------------------------------------------------------- 11. 13. maps and streams
+s = page("03 · Core Java · Maps & streams", "A map for each job",
          "Key-to-value lookups, each one picked for the order it keeps")
 maps = [("TreeMap<Integer, List<Room>>", SAGE_DK, "The front desk's key rack: rooms by floor, top floor first",
          "{4=[401], 3=[301, 302], …}", "web/BaseServlet.java",
@@ -441,8 +390,8 @@ for i, (head, col, desc, result, fname, lines) in enumerate(maps):
 text(s, 0.62, 6.8, 12, 0.3, "Streams elsewhere: groupingBy, partitioningBy, filter and count — 19 stream() calls in all",
      10.5, MUTED, italic=True)
 
-# ---------------------------------------------------------------- 14. validation
-s = page("04 · Core Java · Validation", "Every input is checked twice",
+# ---------------------------------------------------------------- 12. 14. validation
+s = page("03 · Core Java · Validation", "Every input is checked twice",
          "The browser checks first, for speed; Java checks again, because anyone can skip the browser")
 number(s, 0.62, 1.95, 1, SAGE)
 text(s, 1.12, 1.95, 5, 0.36, "In the browser: HTML5 attributes", 14, TEXT, True, anchor=MSO_ANCHOR.MIDDLE)
@@ -477,8 +426,8 @@ text(s, 6.81, 6.45, 5.9, 0.4, "A LinkedHashMap keeps the messages in form order,
 
 # =============================================================== MANAN: database, JDBC, the rules and closing
 
-# ---------------------------------------------------------------- 15. database
-s = page("05 · MySQL", "Three tables, linked by keys",
+# ---------------------------------------------------------------- 13. 15. database
+s = page("04 · MySQL", "Three tables, linked by keys",
          "Database hotel_booking: every booking points to one guest and one room")
 
 
@@ -533,8 +482,8 @@ for i, (k, v) in enumerate(cons):
     chip(s, xx, 5.78, k, fill=INK, tc=CREAM, size=10, font=MONO, h=0.32)
     text(s, xx, 6.2, cw - 0.1, 0.5, v, 10.5, MUTED, spacing=1.05)
 
-# ---------------------------------------------------------------- 16. JDBC
-s = page("06 · JDBC", "Five steps and the full CRUD set",
+# ---------------------------------------------------------------- 14. 16. JDBC
+s = page("05 · JDBC", "Five steps and the full CRUD set",
          "Connection, PreparedStatement, ResultSet: every DAO method follows the same pattern")
 flow(s, [("tool", "Load the driver", "Class.forName()"), ("zap", "Connect", "DriverManager"),
          ("edit-3", "Prepare the SQL", "prepareStatement(?)"), ("activity", "Run it", "executeQuery()"),
@@ -565,8 +514,8 @@ for r, row in enumerate(crud):
 text(s, 7.85, 6.2, 4.86, 0.5, "18 PreparedStatements, each closed for us by try-with-resources.", 11, MUTED,
      spacing=1.05)
 
-# ---------------------------------------------------------------- 17. one booking
-s = page("07 · Business logic · Reservations", "One booking, step by step",
+# ---------------------------------------------------------------- 15. 17. one booking
+s = page("06 · Business logic · Reservations", "One booking, step by step",
          "BookingService.book(): the check and the save happen in one transaction")
 flow(s, [("calendar", "Check", "checkDates()"), ("lock", "Begin", "setAutoCommit(false)"),
          ("shield", "Lock the room", "FOR UPDATE"), ("search", "Find a clash", "overlaps()"),
@@ -596,8 +545,8 @@ text(s, 9.25, 5.3, 3.35, 1.1, "Room 401 is already booked on some of those night
      11.5, CLAY, True, spacing=1.05)
 text(s, 8.6, 6.55, 4.1, 0.3, "the message is e.getMessage()", 10, MUTED, font=MONO)
 
-# ---------------------------------------------------------------- 18. our own exception
-s = page("07 · Robust code · Exceptions", "Our own exception: BookingException",
+# ---------------------------------------------------------------- 16. 18. our own exception
+s = page("06 · Robust code · Exceptions", "Our own exception: BookingException",
          "A broken rule becomes a clear message for the guest, never a crash")
 code_panel(s, 0.62, 1.95, 7.3, [
     "public class BookingException extends Exception {",
@@ -635,8 +584,8 @@ for t in ["25 throw", "8 throws", "8 catch"]:
 text(s, 0.62, 5.95, 7.3, 0.35, "e.getMessage() returns the text that was passed to super(message).", 11, MUTED,
      italic=True)
 
-# ---------------------------------------------------------------- 19. no double bookings
-s = page("07 · Business logic · Availability", "One rule stops double bookings",
+# ---------------------------------------------------------------- 17. 19. no double bookings
+s = page("06 · Business logic · Availability", "One rule stops double bookings",
          "Two stays clash when each one starts before the other one ends")
 card(s, 0.62, 1.95, 7.65, 2.75)
 days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -670,8 +619,8 @@ text(s, 8.9, 5.55, 3.55, 0.7, "locks the room's row inside the transaction, so b
      MUTED_D, spacing=1.08)
 text(s, 8.9, 6.35, 3.55, 0.3, "tests/functional_tests.py", 9.5, MUTED_D, font=MONO)
 
-# ---------------------------------------------------------------- 20. bill and safety
-s = page("07 · Business logic · Billing & security", "A correct bill, and data kept safe",
+# ---------------------------------------------------------------- 18. 20. bill and safety
+s = page("06 · Business logic · Billing & security", "A correct bill, and data kept safe",
          "Charges are worked out in Java; the database only stores the result")
 bill = [("Nights", "ChronoUnit.DAYS.between(in, out)", "2", False),
         ("Room rent", "nights × pricePerNight", "₹18,000", False),
@@ -694,16 +643,16 @@ safe = [("lock", "Passwords", "Salted PBKDF2 hashes from PasswordUtil, never the
 for i, (ic, head, body) in enumerate(safe):
     icon_row(s, 6.75, 2.0 + i * 0.9, 5.96, ic, head, body)
 
-# ---------------------------------------------------------------- 21. the whole brief, covered
+# ---------------------------------------------------------------- 19. 21. the whole brief, covered
 s = page("Summary", "Every part of the brief, in Sagewood",
          "The brief's common project architecture, ticked off, and what we built on top of it")
-layers = [("monitor", "Frontend", SAGE, "HTML & CSS · slides 8–9", ["Forms", "Dashboard", "Tables", "Buttons",
+layers = [("monitor", "Frontend", SAGE, "HTML & CSS · slides 3, 5, 7", ["Forms", "Dashboard", "Tables", "Buttons",
                                                                      "Navigation"]),
-          ("cpu", "Backend", SAND, "Core Java · 10–14, 17–20", ["OOP", "Classes and objects", "Business logic",
+          ("cpu", "Backend", SAND, "Core Java · 8–12, 15–18", ["OOP", "Classes and objects", "Business logic",
                                                                   "DSA", "Validation"]),
-          ("zap", "Connectivity", SAGE_DK, "JDBC · slide 16", ["Connection", "PreparedStatement", "ResultSet",
+          ("zap", "Connectivity", SAGE_DK, "JDBC · slide 14", ["Connection", "PreparedStatement", "ResultSet",
                                                               "CRUD"]),
-          ("database", "Database", INK, "MySQL · slide 15", ["Tables", "Relationships", "SQL queries",
+          ("database", "Database", INK, "MySQL · slide 13", ["Tables", "Relationships", "SQL queries",
                                                              "Data storage"])]
 cw = (12.09 - 3 * 0.25) / 4
 for i, (ic, head, fill, sub, items) in enumerate(layers):
@@ -726,7 +675,7 @@ for r, row in enumerate([["Front desk login", "Change dates", "Row locking", "Pa
     for t in row:
         x = chip(s, x, 5.83 + r * 0.46, t, fill=INK_SOFT, tc=CREAM, size=11) + 0.12
 
-# ---------------------------------------------------------------- 22. thank you
+# ---------------------------------------------------------------- 20. 22. thank you
 s = deck.slide(dark=True)
 speaker_notes(s, len(deck.prs.slides))
 s.shapes.add_picture(LEAF, Inches(W / 2 - 0.3), Inches(0.75), Inches(0.6), Inches(0.6))
