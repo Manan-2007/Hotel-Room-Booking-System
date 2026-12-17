@@ -74,7 +74,7 @@ Each login only accepts its own kind of account, and front desk pages send you t
 
 ### Demo accounts
 
-These exist only in the local demo data from `02_sample_data.sql`
+These exist only in the local demo data from `02_sample_data.sql`.
 
 | Who | Email | Password |
 |---|---|---|
